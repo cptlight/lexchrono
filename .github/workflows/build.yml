@@ -1,0 +1,81 @@
+name: Build LexChrono desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "lexchrono.txt"
+      - "release/**"
+      - "**/*.md"
+
+jobs:
+  windows:
+    name: Windows (NSIS + MSI)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Build Tauri app + Windows bundles
+        run: npm run tauri build -- --bundles nsis,msi
+      - name: List bundles
+        shell: bash
+        run: find src-tauri/target/release/bundle -type f | sort
+      - name: Package Microsoft Store MSIX
+        shell: pwsh
+        run: ./scripts/build-msix.ps1
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexchrono-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Microsoft Store MSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexchrono-msix
+          path: msix/output/*.msix
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    name: macOS (DMG)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Build Tauri app + macOS bundle
+        run: npm run tauri build -- --bundles dmg
+      - name: List bundles
+        shell: bash
+        run: find src-tauri/target/release/bundle -type f | sort
+      - name: Upload macOS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexchrono-macos
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14

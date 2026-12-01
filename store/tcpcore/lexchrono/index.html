@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LexChrono — Courtroom chronology &amp; exhibit presentation | TCPcore</title>
+  <meta name="description" content="LexChrono turns a case folder into a court-ready chronology: forensic evidence dates, custom timelines and confident exhibit presentation. A Trillion Capital Partners product." />
+  <link rel="canonical" href="https://tcpcore.org/lexchrono/" />
+  <meta property="og:title" content="LexChrono — The chronology is the argument." />
+  <meta property="og:description" content="Courtroom chronology, forensic date audit and exhibit presentation from one offline case folder." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tcpcore.org/lexchrono/" />
+  <link rel="icon" href="assets/lexchrono-icon-256.png" />
+  <style>
+    :root {
+      --ink: #0d1117;
+      --ink-2: #1c2229;
+      --paper: #f3f0ea;
+      --card: #fbf9f5;
+      --line: #d8d1c4;
+      --muted: #66625b;
+      --orange: #e8552d;
+      --orange-soft: #fbe2d8;
+      --green: #2f6b4f;
+      --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    header.site {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(243,240,234,.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; gap: 22px; padding: 16px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -.02em; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .navlinks { display: flex; gap: 18px; margin-left: auto; font-size: 13px; color: var(--muted); }
+    .navlinks a { text-decoration: none; }
+    .navlinks a:hover { color: var(--ink); }
+    .nav .cta { margin-left: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--ink); border-radius: 999px;
+      padding: 10px 16px; font-size: 13px; font-weight: 800;
+      text-decoration: none; transition: .18s ease;
+    }
+    .btn.primary { background: var(--ink); color: var(--paper); }
+    .btn.primary:hover { background: var(--orange); border-color: var(--orange); }
+    .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+    .hero { padding: 86px 0 70px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    h1 { margin: 16px 0 18px; font-size: clamp(44px, 6.6vw, 78px); line-height: .98; letter-spacing: -.055em; font-weight: 850; }
+    h1 em { color: var(--orange); font-style: normal; }
+    .lede { max-width: 620px; font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: #3e3b36; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .fine { margin-top: 16px; font-size: 12px; color: var(--muted); }
+    .product-visual {
+      position: relative; border-radius: 24px; overflow: hidden;
+      background: #0d1117; color: #e9e5dd; padding: 14px;
+      box-shadow: 0 28px 70px rgba(13,17,23,.22);
+      border: 1px solid #2c333b;
+    }
+    .window-bar { display: flex; align-items: center; gap: 6px; padding: 2px 4px 12px; }
+    .window-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a4149; display: block; }
+    .window-bar span { margin-left: 8px; font: 10px var(--mono); color: #7d858e; }
+    .mock-app { background: #faf8f5; color: #151c28; border-radius: 12px; overflow: hidden; }
+    .mock-top { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e4dfd5; padding: 10px 12px; font-size: 10px; }
+    .mock-top b { font-size: 12px; letter-spacing: -.02em; }
+    .mock-pill { border: 1px solid #dde3e1; border-radius: 999px; padding: 3px 7px; color: #5d665e; font-weight: 700; }
+    .mock-pill.on { background: #e8f2ec; color: #2f6b4f; border-color: #c8ddcf; }
+    .mock-body { display: grid; grid-template-columns: 96px 1fr; }
+    .mock-tree { border-right: 1px solid #e4dfd5; padding: 8px; font-size: 8px; color: #5d665e; background: #f4f1eb; min-height: 196px; }
+    .mock-tree div { padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mock-tree .active { background: #2362a9; color: #fff; border-radius: 5px; padding: 2px 4px; }
+    .mock-main { padding: 10px; }
+    .mock-title { font-size: 11px; font-weight: 800; margin-bottom: 7px; }
+    .mock-cards { display: flex; gap: 6px; overflow: hidden; }
+    .mock-card { flex: 0 0 78px; border: 1px solid #dde3e1; border-radius: 7px; background: #fffdfa; padding: 5px; }
+    .mock-card .thumb { height: 34px; border-radius: 4px; background: linear-gradient(135deg,#d8dfda,#edf0ec); margin-bottom: 5px; }
+    .mock-card .date { font-size: 6px; color: #77817a; }
+    .mock-card .name { font-size: 7px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+    .mock-key { color: #b45309; font-size: 6px; }
+    .mock-confidence { margin-top: 9px; border: 1px solid #eed9c4; background: #fff8ea; border-radius: 7px; padding: 6px; font-size: 7px; color: #5c4a32; }
+    .mock-confidence b { color: #8a4b12; }
+    .stats { display: flex; flex-wrap: wrap; gap: 24px; padding: 22px 0 0; border-top: 1px solid var(--line); margin-top: 62px; }
+    .stat { min-width: 150px; }
+    .stat b { display: block; font-size: 26px; letter-spacing: -.04em; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    section { padding: 74px 0; border-top: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; margin-bottom: 34px; align-items: start; }
+    .section-head > .eyebrow { padding-top: 6px; }
+    h2 { margin: 0; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.02; letter-spacing: -.045em; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 620px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .feature { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; min-height: 180px; }
+    .feature .n { font: 10px var(--mono); color: var(--orange); }
+    .feature h3 { margin: 18px 0 8px; font-size: 17px; letter-spacing: -.02em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+    .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
+    .step { padding: 18px 14px; border-right: 1px solid var(--line); }
+    .step:last-child { border-right: 0; }
+    .step b { display: block; font: 10px var(--mono); color: var(--orange); }
+    .step h3 { margin: 12px 0 6px; font-size: 13px; letter-spacing: -.01em; }
+    .step p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; align-items: start; }
+    .confidence { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
+    .conf-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #e7e1d6; font-size: 13px; align-items: center; }
+    .conf-row:last-child { border-bottom: 0; }
+    .conf-row .label { font-weight: 700; }
+    .conf-row small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 1px; }
+    .score { font: 10px var(--mono); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+    .s-highest { background: #fbe2d8; color: #9a3412; }
+    .s-high { background: #fde9cc; color: #92400e; }
+    .s-medhigh { background: #e5f0e8; color: #24543d; }
+    .s-med { background: #e0eef2; color: #155e75; }
+    .s-low { background: #eceae4; color: #57534e; }
+    .s-lowest { background: #e5e3dd; color: #6b6560; }
+    .quote { border-left: 3px solid var(--orange); padding: 6px 0 6px 20px; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.3; letter-spacing: -.025em; }
+    .quote small { display: block; margin-top: 14px; font-size: 12px; letter-spacing: 0; color: var(--muted); }
+    .privacy-band { background: var(--ink); color: #eee9df; border-radius: 24px; padding: 34px; display: grid; grid-template-columns: 1.3fr .7fr; gap: 30px; }
+    .privacy-band h2 { color: #fff; font-size: clamp(26px,3.5vw,38px); }
+    .privacy-band p { color: #b7b1a7; margin: 12px 0 0; }
+    .privacy-band .btn { border-color: #eee9df; color: #eee9df; justify-self: end; align-self: center; }
+    .privacy-band .btn:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .spec { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .spec h3 { margin: 0 0 10px; font-size: 15px; }
+    .spec p { margin: 0; color: var(--muted); font-size: 13px; }
+    .spec code { font: 12px var(--mono); background: #eae4d8; padding: 1px 5px; border-radius: 4px; }
+    .cta-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; justify-content: space-between; }
+    .cta-bottom h2 { font-size: clamp(26px, 3.6vw, 40px); }
+    footer.site { background: var(--ink); color: #a9a39a; padding: 34px 0; font-size: 12px; }
+    .footer-grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: start; }
+    footer.site a { color: #d8d2c7; text-decoration: none; }
+    footer.site a:hover { color: #fff; }
+    .footer-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; }
+    .footer-brand img { width: 24px; height: 24px; border-radius: 6px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .legal { margin-top: 22px; padding-top: 18px; border-top: 1px solid #2b3138; font-size: 11px; color: #7f7970; }
+    @media (max-width: 900px) {
+      .hero-grid, .section-head, .split, .privacy-band { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr 1fr; }
+      .step { border-bottom: 1px solid var(--line); }
+      .step:nth-child(3n) { border-right: 0; }
+      .privacy-band .btn { justify-self: start; }
+      .navlinks { display: none; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero { padding: 54px 0 44px; }
+      .feature-grid, .steps, .specs { grid-template-columns: 1fr; }
+      .step { border-right: 0; }
+      .stats { gap: 18px; }
+      .stat { min-width: 44%; }
+      section { padding: 52px 0; }
+      .privacy-band { padding: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="https://tcpcore.org">
+        <img src="assets/lexchrono-icon-256.png" alt="" />
+        <span>TCPcore <span style="color:var(--muted);font-weight:500">/ Legal Intelligence</span></span>
+      </a>
+      <nav class="navlinks" aria-label="Product">
+        <a href="#features">Features</a>
+        <a href="#dates">Dates</a>
+        <a href="#how">Workflow</a>
+        <a href="#specs">Requirements</a>
+        <a href="privacy/">Privacy</a>
+      </nav>
+      <a class="btn primary cta" href="mailto:hello@tcpcore.org?subject=LexChrono%20access">Request access</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:0;padding-top:76px">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="kicker"><span class="dot"></span> Legal intelligence · In development</div>
+            <h1>The chronology<br />is the <em>argument.</em></h1>
+            <p class="lede">
+              LexChrono turns a case folder into a court-ready chronology. It reads the evidence,
+              audits the dates, lets you build the timelines that matter, and puts the right exhibit
+              on the jury display — without sending your case to the cloud.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="mailto:hello@tcpcore.org?subject=LexChrono%20access">Request access →</a>
+              <a class="btn ghost" href="#features">Explore the product</a>
+              <a class="btn ghost" href="privacy/">Privacy policy</a>
+            </div>
+            <p class="fine">Windows and macOS desktop · Local case folder · Microsoft Store listing in preparation</p>
+          </div>
+
+          <div class="product-visual" aria-hidden="true">
+            <div class="window-bar"><i></i><i></i><i></i><span>LexChrono — Timeline</span></div>
+            <div class="mock-app">
+              <div class="mock-top"><b>Timeline — 3,306 moments</b><span class="mock-pill">All evidence ▾</span><span class="mock-pill">+ Timeline</span><span class="mock-pill on">★ Key events</span><span style="margin-left:auto;color:#8a8175">Style settings</span></div>
+              <div class="mock-body">
+                <div class="mock-tree">
+                  <div style="font-weight:800;color:#8a8175;margin-bottom:4px">CASE FOLDER</div>
+                  <div>📂 01 Pleadings</div>
+                  <div>📂 02 Medical</div>
+                  <div class="active">📄 MRI report.pdf</div>
+                  <div>🖼 scan-01.png</div>
+                  <div>📂 03 Correspondence</div>
+                  <div>📄 Letter 2024-03-02.docx</div>
+                </div>
+                <div class="mock-main">
+                  <div class="mock-title">Document details <span style="font-weight:500;color:#8a8175;font-size:8px">· extracted metadata</span></div>
+                  <div class="mock-cards">
+                    <div class="mock-card"><div class="thumb"></div><div class="date">2024-03-02</div><div class="name">Letter from J Risdon</div><div class="mock-key">★ key event</div></div>
+                    <div class="mock-card"><div class="thumb"></div><div class="date">2024-05-19</div><div class="name">MRI report</div><div class="mock-key">★ key event</div></div>
+                    <div class="mock-card"><div class="thumb"></div><div class="date">2024-06-03</div><div class="name">Treatment plan</div></div>
+                  </div>
+                  <div class="mock-confidence"><b>Timeline date · confidence-ranked</b><br />Manual override → Email Date header → EXIF original → PDF raw + XMP → OCR near label → filename → mtime.<br /><span style="color:#2f6b4f;font-weight:700">Earliest date: 2019-04-12 · OCR medium</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>1 folder</b><span>one case, all evidence</span></div>
+          <div class="stat"><b>0 uploads</b><span>case content stays local</span></div>
+          <div class="stat"><b>5 views</b><span>vertical, horizontal, log, River, Ribbon</span></div>
+          <div class="stat"><b>1 click</b><span>to put an exhibit on the jury display</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">01 · The product</div>
+          <div>
+            <h2>Everything between the folder and the courtroom.</h2>
+            <p>LexChrono is built around a simple object: the case folder. Point it at the evidence; it builds the library, the chronology, the audit trail and the presentation from the same source.</p>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><div class="n">01</div><h3>Evidence tree, not a flat list</h3><p>Browse the real folder structure. Select a file and see its extracted metadata, PDF/XMP/EXIF details, date audit, forensic anomalies and OCR status inline.</p></article>
+          <article class="feature"><div class="n">02</div><h3>Confidence-ranked dates</h3><p>Manual override, email Date header, EXIF original, agreeing PDF raw CreationDate + XMP, OCR near a date label, filename, file mtime. Manual always wins.</p></article>
+          <article class="feature"><div class="n">03</div><h3>Forensic date audit</h3><p>Raw PDF Info dates, XMP, revisions, malformed offsets, EXIF and document text. Mismatches are flagged, not hidden; suspect metadata is down-ranked.</p></article>
+          <article class="feature"><div class="n">04</div><h3>Custom timelines</h3><p>Build as many named chronologies as the case needs — a witness, a disputed issue, the defence case, or just the events the jury must see.</p></article>
+          <article class="feature"><div class="n">05</div><h3>Five ways to read time</h3><p>Vertical, horizontal, log, River and Ribbon. Key events, date issues, tags, source and period filters; all views share the same moments.</p></article>
+          <article class="feature"><div class="n">06</div><h3>Presentation without surprises</h3><p>Extend to a projector or TV, choose the timeline to present, blank the jury screen instantly, annotate and page through exhibits — with a giant red Exit.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="dates">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">02 · The date engine</div>
+          <div>
+            <h2>Dates are evidence.<br />Treat them that way.</h2>
+            <p>A PDF creation date can be edited. A copied file can inherit today’s timestamp. LexChrono extracts every candidate, ranks it, and tells you which source won.</p>
+          </div>
+        </div>
+        <div class="split">
+          <div>
+            <div class="quote">
+              “The earliest date is not always the right date. The right date is the one the evidence supports.”
+              <small>Deterministic extraction. No AI. Manual override on top.</small>
+            </div>
+            <p style="color:var(--muted);max-width:520px;margin-top:22px">
+              For emails, the Date header is authoritative; quoted thread dates remain visible. For PDFs, raw /Info dates are compared with XMP and forensic anomalies; if metadata disagrees or shows revision/malformed-date signs, the document/OCR date is preferred. Images use EXIF DateTimeOriginal. Every result exposes its source and confidence.
+            </p>
+          </div>
+          <div class="confidence" aria-label="Date confidence ladder">
+            <div class="conf-row"><div class="label">Manual override<small>You chose it; never auto-overwritten</small></div><span class="score s-highest">HIGHEST</span></div>
+            <div class="conf-row"><div class="label">Email Date: header<small>Actual sent timestamp</small></div><span class="score s-high">HIGH</span></div>
+            <div class="conf-row"><div class="label">EXIF DateTimeOriginal<small>When the camera captured it</small></div><span class="score s-high">HIGH</span></div>
+            <div class="conf-row"><div class="label">PDF raw CreationDate + XMP agree<small>Two metadata sources corroborate</small></div><span class="score s-medhigh">MEDIUM-HIGH</span></div>
+            <div class="conf-row"><div class="label">OCR date near a date label<small>“Date:”, “Dated:”, “Sent:”</small></div><span class="score s-med">MEDIUM</span></div>
+            <div class="conf-row"><div class="label">Filename date<small>Easy to rename or mistype</small></div><span class="score s-low">LOW</span></div>
+            <div class="conf-row"><div class="label">File modified time<small>Copying changes it</small></div><span class="score s-lowest">LOWEST</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">03 · The workflow</div>
+          <div>
+            <h2>From production folder<br />to chronology.</h2>
+            <p>No import ceremony. The folder is the case; every step is reviewable.</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><b>01</b><h3>Open</h3><p>Choose a local, shared or synced case folder.</p></div>
+          <div class="step"><b>02</b><h3>Scan</h3><p>Build the library, hash files and skip duplicates.</p></div>
+          <div class="step"><b>03</b><h3>Extract</h3><p>Index text and OCR images; keep it searchable.</p></div>
+          <div class="step"><b>04</b><h3>Audit</h3><p>Read PDF/XMP/EXIF dates and flag anomalies.</p></div>
+          <div class="step"><b>05</b><h3>Curate</h3><p>Build named timelines; mark the key events.</p></div>
+          <div class="step"><b>06</b><h3>Present</h3><p>Choose a timeline, extend the display, present, Exit.</p></div>
+        </div>
+        <p style="margin-top:16px;font-size:12px;color:var(--muted)">Works offline. Shared-folder coordination keeps history and preserves conflicts instead of silently overwriting them.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="privacy-band">
+          <div>
+            <div class="eyebrow" style="color:#c6bfb4">04 · Privacy by architecture</div>
+            <h2>Your case never leaves your folder.</h2>
+            <p>LexChrono has no case-content server, no analytics and no account. Documents, OCR text, timelines and notes stay in the folder you choose. Optional AI Assist goes directly to the endpoint you configure — not to us.</p>
+          </div>
+          <a class="btn" href="privacy/">Read the privacy policy →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">05 · Requirements</div>
+          <div>
+            <h2>Courtroom-ready<br />on a normal laptop.</h2>
+            <p>Designed for the machine already in the bag, plus the projector already in the room.</p>
+          </div>
+        </div>
+        <div class="specs">
+          <div class="spec"><h3>Windows</h3><p>Windows 10 version 2004+ or Windows 11, x64. Microsoft Store MSIX listing in preparation. WebView2 runtime required (standard on current Windows).</p></div>
+          <div class="spec"><h3>macOS</h3><p>macOS 10.15 Catalina or later. Intel and Apple Silicon builds. Signed/notarised direct distribution planned.</p></div>
+          <div class="spec"><h3>Presentation</h3><p>Any projector, TV or second display on HDMI, DisplayPort, USB‑C/Thunderbolt, VGA, DVI, AirPlay, Miracast, Chromecast or a wireless HDMI kit. Extended desktop recommended.</p></div>
+          <div class="spec"><h3>Storage &amp; network</h3><p>Case folder on a local drive, shared network drive, or synced cloud folder. Core workflow is offline; no case data is uploaded by LexChrono.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap cta-bottom">
+        <div>
+          <div class="eyebrow">06 · Access</div>
+          <h2 style="margin-top:10px">Build the record.<br />Present it clearly.</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn primary" href="mailto:hello@tcpcore.org?subject=LexChrono%20access">Request access →</a>
+          <a class="btn ghost" href="privacy/">Privacy policy</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand"><img src="assets/lexchrono-icon-256.png" alt="" /> LexChrono <span style="font-weight:400;color:#7f7970">by TCPcore</span></div>
+          <p style="max-width:360px;margin:12px 0 0">Legal intelligence from Trillion Capital Partners. Courtroom chronology, forensic evidence audit and exhibit presentation.</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://tcpcore.org">TCPcore</a>
+          <a href="privacy/">Privacy policy</a>
+          <a href="mailto:hello@tcpcore.org">hello@tcpcore.org</a>
+          <a href="https://tcpcore.org/privacy">Organisation privacy</a>
+        </div>
+      </div>
+      <div class="legal">
+        © 2026 Trillion Capital Partners Inc. · 100-146 Thirtieth Rd, Toronto, ON M8W 3C4, Canada · LexChrono is in development; features and availability may change before general release. Microsoft and Windows are trademarks of Microsoft Corporation. Apple and macOS are trademarks of Apple Inc.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+LEXCHRONO PRIVACY POLICY
+
+Effective date: 25 November 2026
+Last updated: 25 November 2026
+
+1. WHO THIS POLICY IS FROM
+
+LexChrono is a desktop application for Windows and macOS published by Trillion Capital Partners Inc. ("we", "us", "our").
+
+This policy applies to the LexChrono application, the LexChrono product page at https://tcpcore.org/lexchrono, and the privacy practices described here.
+
+Contact:
+Trillion Capital Partners Inc.
+100-146 Thirtieth Rd
+Toronto, ON M8W 3C4
+Canada
+Email: hello@tcpcore.org
+
+This policy does not apply to Microsoft, Apple, or any other third-party service you use to download, install, or run LexChrono. Those services have their own privacy statements.
+
+2. SUMMARY
+
+LexChrono is a local-first desktop application for legal teams. The documents you add, the chronology you build, the notes you write, and the annotations you make are stored in the case folder you choose on your own computer, shared drive, or synced folder.
+
+We do not operate a server that receives your case content. LexChrono does not include analytics or telemetry. Optional AI Assist, if you configure it, sends the content you choose directly to the third-party endpoint you choose — not to us.
+
+3. INFORMATION LEXCHRONO PROCESSES
+
+LexChrono processes information only on your device and in the folder you select.
+
+Case documents and evidence
+This may include PDFs, images, emails, transcripts, spreadsheets, text files, video, audio, and other files you add. These files may contain personal information such as names, contact details, dates of birth, medical information, financial information, photographs, email addresses, or other information that could identify a person. LexChrono reads these files locally to display, index, search, OCR, analyze, and present them.
+
+Case data and metadata
+LexChrono creates and stores timeline data, exhibit metadata, annotations, notes, tags, witness information, extracted text, OCR results, metadata analysis, forensic audit results, version history, and related files in the case folder. This may include personal information contained in the evidence.
+
+Application preferences
+LexChrono stores local preferences such as OCR language, display settings, and UI scale on your device.
+
+Optional AI Assist
+If you enable AI Assist, you provide an OpenAI-compatible endpoint, API key, and model. Prompts and any content you include in a prompt are sent directly from your device to that endpoint. We do not proxy, receive, or store those requests. The endpoint operator's privacy policy and data-processing terms apply.
+
+4. INFORMATION WE DO NOT COLLECT
+
+We do not receive, collect, or store your case files, OCR text, timeline, notes, annotations, or presentation content.
+
+We do not operate an account system for LexChrono. We do not include analytics, behavioural tracking, advertising identifiers, or telemetry in the application. We do not sell, rent, or share personal information.
+
+We do not access your camera, microphone, contacts, location, or health data. LexChrono does not scan your disk in the background; it reads folders you explicitly choose.
+
+5. FILE ACCESS AND PERMISSIONS
+
+When you choose a case folder, LexChrono can read and write the files needed to build the case library, extract text, analyze metadata, build the timeline, and preserve version history. The app uses the operating system's folder picker. It does not request administrator rights, install drivers, or change system settings.
+
+On Windows, the Microsoft Store version is a full-trust desktop package because the app must launch as a normal desktop process and access the case folder you selected. The app's use of this capability is limited to the functions described in this policy.
+
+You can revoke access by closing the application, moving the case folder, or removing the application. Files remain in the folder until you delete them.
+
+6. MICROSOFT STORE AND PLATFORM SERVICES
+
+If you install LexChrono from the Microsoft Store, Microsoft processes the purchase, download, installation, licensing, and any optional Store telemetry under the Microsoft Privacy Statement at https://privacy.microsoft.com/privacystatement.
+
+We do not receive your payment details or Microsoft account information. If you install LexChrono from another source, the distributor's privacy terms apply to that download.
+
+Windows, macOS, and the webview/browser runtime may process diagnostic data according to your operating system settings. We do not control or receive those platform diagnostics.
+
+7. OPTIONAL AI ASSIST
+
+AI Assist is off by default. If you enable it, you provide an OpenAI-compatible endpoint, API key, and model. Prompts and any content you include in a prompt are sent directly from your device to that endpoint.
+
+We do not proxy, receive, or store those requests. The endpoint operator's privacy policy and data-processing terms apply. Do not send privileged or confidential case content to an AI endpoint unless your professional obligations and the endpoint's terms permit it.
+
+The built-in date extraction, metadata analysis, forensic audit, chronology building, and Autopilot features do not require an AI model and do not send case content to us.
+
+8. AUTOPILOT
+
+LexChrono includes an optional Case Autopilot workspace. In the current version, Autopilot uses deterministic local tools to inventory case files, extract text and metadata, analyze dates, and propose events and timelines. Autopilot run data is stored locally in the case folder under .lex_agents.
+
+Autopilot does not send case content to us. Autopilot proposals do not change the case timeline until a user approves them.
+
+If a future version adds model-backed features, this policy will be updated before those features are enabled, and any external data flow will require your configuration and consent.
+
+9. SHARING AND DISCLOSURE
+
+We do not disclose case content because we do not receive it. We may disclose information only if required by applicable law and only to the extent we actually hold it, for example, a support email you send to us. We do not sell personal information.
+
+10. RETENTION AND DELETION
+
+Case data is retained in your case folder under your control. To delete it, delete the case folder or the relevant files. LexChrono also creates a history folder; delete it if you want to remove prior versions. Locally stored preferences can be removed by clearing the application's settings or uninstalling the application.
+
+We cannot delete case files we never received.
+
+11. SECURITY
+
+LexChrono keeps processing local and relies on your device, account, and folder permissions. Private notes can be encrypted with a passphrase you control. If you lose the passphrase, the encrypted notes cannot be recovered.
+
+You are responsible for securing the device, the case folder, backups, and any shared-drive permissions. No method of storage is completely secure.
+
+12. YOUR RIGHTS
+
+Depending on where you live, you may have rights to access, correct, delete, restrict, or object to processing of your personal information, or to data portability. Because we do not hold your case data, those rights are generally exercised directly in your case folder and on your device.
+
+For information we actually hold, such as a support email, contact hello@tcpcore.org. You may also complain to your local data-protection authority.
+
+Where the GDPR or UK GDPR applies, we process support correspondence on the basis of our legitimate interests in responding to you and any information you voluntarily provide. We do not use case content for profiling or automated decision-making.
+
+California residents: we do not sell or share personal information as those terms are defined by the CCPA/CPRA. We do not knowingly collect personal information from consumers through the application.
+
+13. LEGAL PROFESSIONAL CONFIDENTIALITY
+
+LexChrono is a tool for legal professionals. You remain responsible for client confidentiality, privilege, professional obligations, court orders, and applicable data-protection law.
+
+Use appropriate device security, access controls, and backups. Obtain any consent required before processing third-party personal data. Do not send privileged or confidential content to an external AI endpoint unless your professional obligations and the endpoint's terms permit it.
+
+14. CHILDREN
+
+LexChrono is intended for legal professionals and is not directed to children. We do not knowingly collect personal information from children.
+
+15. INTERNATIONAL TRANSFERS
+
+LexChrono does not transfer case content internationally because it does not send case content to us. If you enable an external AI endpoint or use a cloud-synced case folder, that provider may transfer data internationally under its own terms.
+
+16. CHANGES TO THIS POLICY
+
+We may update this policy to reflect changes to the application or the law. The effective date at the top will change, and material changes will be communicated through the Store listing or the product page. Continued use after an update means you accept the updated policy.
+
+17. CONTACT
+
+Questions about this policy or LexChrono's privacy practices:
+
+Trillion Capital Partners Inc.
+100-146 Thirtieth Rd
+Toronto, ON M8W 3C4
+Canada
+Email: hello@tcpcore.org
+Product page: https://tcpcore.org/lexchrono
+Privacy page: https://tcpcore.org/lexchrono/privacy/

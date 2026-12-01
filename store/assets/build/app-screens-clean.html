@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>LexChrono — clean screenshots</title>
+<style>
+  :root { --ink:#151c28; --muted:#67707d; --paper:#faf8f5; --card:#fffdfa; --border:#dde3e1; --green:#2f6b4f; --blue:#2362a9; --violet:#6d4aff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,-apple-system,"Segoe UI",sans-serif; }
+  .top { height:64px; display:flex; align-items:center; gap:16px; padding:0 24px; background:#fffdfa; border-bottom:1px solid var(--border); }
+  .brand { display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em; }
+  .mark { width:30px;height:30px;object-fit:contain; }
+  .btn { border:1px solid var(--border);border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;background:#fffdfa; }
+  .btn.dark { background:#111827;color:#fff;border-color:#111827; }
+  .spacer { flex:1; }
+  .shell { height:calc(100% - 64px); display:grid; grid-template-columns:220px 1fr; }
+  .side { background:#0b1220; color:#c8d0da; padding:16px 10px; display:flex; flex-direction:column; gap:3px; }
+  .side-brand { display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;padding:0 8px 14px; }
+  .nav { display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600;color:#aab4c0; }
+  .nav.active { background:#2563eb;color:#fff; }
+  .nav small { display:block;font-size:9px;font-weight:400;color:#8e9baa;margin-top:1px; }
+  .nav.active small { color:#dbeafe; }
+  .content { min-width:0; overflow:hidden; }
+  .header { height:70px;display:flex;align-items:center;gap:9px;padding:0 26px;border-bottom:1px solid var(--border); }
+  .header h1 { margin:0 12px 0 0;font-family:Georgia,serif;font-size:22px;letter-spacing:-.03em; }
+  .pill { border:1px solid var(--border);background:#fffdfa;border-radius:8px;padding:6px 9px;font-size:11px;color:#4b5563;font-weight:600; }
+  .pill.dark { background:#111827;color:#fff;border-color:#111827; }
+  .toolbar { height:52px;display:flex;align-items:center;gap:8px;padding:0 26px;border-bottom:1px solid var(--border); }
+  .search { width:240px;height:31px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#9aa3ad;padding:7px 10px;font-size:11px; }
+  .body { height:calc(100% - 122px);padding:20px 26px;overflow:hidden; }
+
+  /* timeline */
+  .ribbon-wrap { height:100%;border:1px solid var(--border);border-radius:12px;background:#fbf9f5;padding:16px;overflow:hidden; }
+  .chapterbar { display:flex;gap:28px;border-bottom:1px solid #d9e2dc;padding-bottom:11px;font-size:11px;color:#67707d; }
+  .chapter b { display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f6b4f;margin-right:7px; }
+  .chapter:nth-child(2) b { background:#2362a9; } .chapter:nth-child(3) b { background:#6d4aff; }
+  .ribbon { display:flex;gap:28px;padding-top:16px; }
+  .col { width:260px;flex:0 0 260px; }
+  .date { color:#7a837d;font-size:10px;font-weight:600;margin-bottom:8px; }
+  .card { background:#fffdfa;border:1px solid #dde3e1;border-radius:9px;padding:11px;margin-bottom:9px;box-shadow:0 1px 1px rgba(0,0,0,.03); }
+  .meta { color:#2f6b4f;font-size:8px;font-weight:700;display:flex;gap:5px; }
+  .meta .star { margin-left:auto;color:#a16207;font-size:13px; }
+  .card h3 { font-family:Georgia,serif;font-size:12px;line-height:1.3;margin:6px 0 0;letter-spacing:-.01em; }
+  .card p { color:#67707d;font-size:9px;line-height:1.4;margin:4px 0 0; }
+  .photo { height:78px;background:linear-gradient(135deg,#dce3de,#eef1ed);border-radius:5px;margin:7px 0;position:relative; }
+  .photo:after { content:"EXHIBIT";position:absolute;left:8px;bottom:7px;font-size:7px;letter-spacing:.12em;color:#6b766e; }
+  .storybar { margin-top:14px;border-top:1px solid var(--border);padding-top:8px; }
+  .storybar b { font-size:9px;letter-spacing:.14em;color:#5f6865; }
+  .storyline { height:18px;border-radius:3px;background:linear-gradient(90deg,#dfe9e2 0 10%,#e8e2d7 10% 23%,#e4ddee 23% 38%,#f4e0d4 38% 52%,#e1e7ee 52% 100%);margin-top:5px; }
+
+  /* documents */
+  .docgrid { display:grid;grid-template-columns:300px 1fr;gap:18px;height:100%; }
+  .panel { background:#fffdfa;border:1px solid var(--border);border-radius:12px;overflow:hidden; }
+  .panel-head { padding:12px 14px;border-bottom:1px solid var(--border);font-size:10px;font-weight:900;letter-spacing:.1em;color:#5f6865;text-transform:uppercase; }
+  .tree { padding:8px;font-size:11px;line-height:1.9;color:#56625b; }
+  .tree .folder { font-weight:700;color:#303a34; }
+  .tree .file { padding-left:18px; }
+  .tree .selected { background:#2362a9;color:#fff;border-radius:5px;padding:3px 6px 3px 18px;margin-left:-2px; }
+  .details { padding:20px 22px; }
+  .details h2 { font-family:Georgia,serif;font-size:20px;margin:0;letter-spacing:-.02em; }
+  .details .sub { color:#8a939b;font-size:9px;margin-top:2px; }
+  .badges { display:flex;gap:5px;margin-top:9px; }
+  .badge { background:#eef4ef;color:#2f6b4f;border-radius:99px;padding:3px 7px;font-size:8px;font-weight:700; }
+  .audit { border:1px solid #eed9b4;background:#fff9ed;border-radius:8px;padding:11px 13px;margin-top:14px; }
+  .audit .tag { font-size:8px;font-weight:900;letter-spacing:.12em;color:#9a5b14;text-transform:uppercase; }
+  .audit .big { font-family:Georgia,serif;font-size:19px;margin-top:4px; }
+  .audit .small { font-size:9px;color:#7b6a55;margin-top:2px; }
+  .editor { display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:12px; }
+  .editor label { font-size:8px;font-weight:900;letter-spacing:.08em;color:#7b847d;text-transform:uppercase; }
+  .editor input { border:1px solid #cfd8d1;border-radius:5px;padding:5px 7px;font-size:9px;width:110px;background:#fff; }
+  .editor .save { background:#2362a9;color:#fff;border-radius:5px;padding:5px 8px;font-size:8px;font-weight:800; }
+  .fields { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px; }
+  .field { border:1px solid #e4e9e5;border-radius:8px;padding:10px; }
+  .field .k { font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#8b948d;font-weight:800; }
+  .field .v { font-size:10px;color:#303a34;margin-top:4px;line-height:1.55; }
+
+  /* autopilot */
+  .auto { height:100%;background:#f4f5f8;padding:20px 26px; }
+  .auto-hero { background:linear-gradient(135deg,#101827,#291a4a 60%,#111827);border-radius:16px;padding:20px 24px;color:#fff; }
+  .auto-hero small { font-size:8px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#c4b5fd; }
+  .auto-hero h2 { font-family:Georgia,serif;font-size:27px;line-height:1.05;letter-spacing:-.035em;margin:7px 0 6px; }
+  .auto-hero p { margin:0;color:#cbd5e1;font-size:10px;line-height:1.5;max-width:680px; }
+  .focuscard { background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:18px;margin-top:14px; }
+  .focuscard .eyebrow { font-size:8px;font-weight:900;letter-spacing:.18em;color:#7c3aed;text-transform:uppercase; }
+  .focuscard h3 { font-family:Georgia,serif;font-size:21px;letter-spacing:-.025em;margin:5px 0 4px; }
+  .focuscard p { color:#6b7280;font-size:9px;margin:0 0 12px; }
+  .focusrow { display:grid;grid-template-columns:1fr 160px 120px 120px 160px;gap:8px;align-items:end; }
+  .focusrow label { display:block;font-size:8px;font-weight:800;color:#5b6472;margin-bottom:3px; }
+  .focusrow input { width:100%;height:32px;border:1px solid #cfd6e0;border-radius:6px;padding:6px 9px;font-size:10px;background:#fff;color:#9aa3ad; }
+  .focusrow .go { height:33px;border-radius:6px;background:#7c3aed;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center; }
+  .empty { border:1px dashed #d5d9e2;border-radius:12px;padding:34px;text-align:center;margin-top:14px;color:#7b8490;font-size:10px; }
+  .empty strong { display:block;color:#303a34;font-size:12px;margin-bottom:4px; }
+
+  /* present */
+  .present { height:100%;background:#070c16;color:#e5e7eb;padding:16px; }
+  .presentbar { display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #273248;border-radius:10px;padding:9px; }
+  .blank { background:#b91c1c;border-radius:7px;padding:11px 13px;font-size:10px;font-weight:900; }
+  .arrow { background:#1e293b;border-radius:7px;padding:10px 12px;font-size:12px;font-weight:800; }
+  .showing { min-width:320px;padding:0 10px; }
+  .showing small { display:block;font-size:7px;text-transform:uppercase;letter-spacing:.12em;color:#94a3b8; }
+  .showing b { display:block;font-size:11px;margin-top:2px;color:#cbd5e1; }
+  .showing span { display:block;font-size:8px;color:#64748b;margin-top:2px; }
+  .selectbox { border:1px solid #334155;background:#0b1220;border-radius:7px;padding:9px;font-size:8px;color:#cbd5e1; }
+  .selectbox b { display:block;color:#fff;font-size:9px;margin-top:2px; }
+  .exit { margin-left:auto;background:#dc2626;border:2px solid #f87171;border-radius:9px;padding:13px 22px;font-size:13px;font-weight:900;letter-spacing:.07em;box-shadow:0 4px 14px rgba(220,38,38,.35); }
+  .stage { margin-top:10px;height:calc(100% - 78px);display:grid;grid-template-columns:1fr 220px;gap:10px; }
+  .juryscreen { background:#111827;border:1px solid #273248;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#475569;font-size:12px; }
+  .browser { background:#0f172a;border:1px solid #273248;border-radius:9px;overflow:hidden; }
+  .browser .head { padding:9px 10px;border-bottom:1px solid #273248;font-size:8px;font-weight:800;color:#cbd5e1; }
+  .browser .row { padding:7px 9px;border-bottom:1px solid #172033;font-size:8px;color:#64748b; }
+  .browser .row b { display:block;color:#94a3b8;font-size:8px; }
+</style>
+<script>window.addEventListener("DOMContentLoaded",()=>{const id=(location.hash||"#timeline").slice(1);document.querySelectorAll(".screen").forEach(s=>s.style.display=s.id===id?"":"none");document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.screen===id));});</script>
+</head>
+<body>
+<div class="top"><div class="brand"><img class="mark" src="lexchrono-lattice-light-300.png" style="background:#0b1220;border-radius:7px;" /> LexChrono</div><div class="btn">📁 Change Folder</div><div style="font-size:12px;color:#8a939b">Case folder</div><div class="spacer"></div><div class="btn">Preview</div><div class="btn dark">Present to Court</div></div>
+<div class="shell"><aside class="side"><div class="side-brand"><img class="mark" src="lexchrono-lattice-light-300.png" /> LexChrono</div>
+<div class="nav" data-screen="timeline">🕘 <span>Timeline<small>Build the chronology</small></span></div>
+<div class="nav" data-screen="documents">📄 <span>Documents<small>Evidence &amp; transcripts</small></span></div>
+<div class="nav" data-screen="autopilot">🤖 <span>Autopilot<small>Case preparation</small></span></div>
+<div class="nav" data-screen="present">📺 <span>Present<small>Rehearse &amp; present</small></span></div>
+<div class="nav">📊 <span>Reports<small>Reports &amp; versions</small></span></div>
+<div class="nav">👥 <span>Team<small>People &amp; activity</small></span></div>
+<div class="nav">⚙️ <span>Settings<small>Preferences</small></span></div>
+<div class="nav">❓ <span>Help<small>How everything works</small></span></div>
+</aside><main class="content">
+
+<section class="screen" id="timeline">
+<div class="header"><h1>Timeline — 6 moments</h1><span class="pill">All evidence</span><span class="pill">★ Key events</span><span class="pill">Date issues</span></div>
+<div class="toolbar"><span style="font-size:12px;font-weight:800;margin-right:auto">Case folder</span><div class="search">Filter moments…</div><span class="pill">All years ▾</span><span class="pill">Style settings</span><span class="pill">Filters &amp; sort</span></div>
+<div class="body"><div class="ribbon-wrap"><div class="chapterbar"><div class="chapter"><b></b>2021 · 3 events</div><div class="chapter"><b></b>2022 · 2 events</div><div class="chapter"><b></b>2023 · 1 event</div><span style="margin-left:auto;font-size:10px">Drag to pan · true elapsed time</span></div>
+<div class="ribbon">
+<div class="col"><div class="date">2021-03-04</div><div class="card"><div class="meta">● 4 Mar 2021 <span class="star">★</span></div><h3>Document received</h3><p>Record added to the case file.</p></div><div class="card"><div class="meta">● 4 Mar 2021 <span class="star">★</span></div><h3>Record updated</h3><p>Date and source reviewed.</p></div></div>
+<div class="col"><div class="date">2021-05-19</div><div class="card"><div class="photo"></div><div class="meta">● 19 May 2021 <span class="star">★</span></div><h3>Exhibit image</h3><p>Visual evidence attached.</p></div></div>
+<div class="col"><div class="date">2022-01-12</div><div class="card"><div class="meta">● 12 Jan 2022</div><h3>Correspondence</h3><p>Document added to the timeline.</p></div><div class="card"><div class="meta">● 12 Jan 2022</div><h3>Record reviewed</h3><p>Date source checked.</p></div></div>
+<div class="col"><div class="date">2023-09-21</div><div class="card"><div class="photo"></div><div class="meta">● 21 Sep 2023</div><h3>Final document</h3><p>Added to the record.</p></div></div>
+</div><div class="storybar"><b>WHOLE STORY</b><div class="storyline"></div></div></div></div>
+</section>
+
+<section class="screen" id="documents">
+<div class="header"><h1>Documents</h1><span class="pill">Case folder</span><span class="spacer"></span><span class="pill">Search this library…</span><span class="pill dark">Scan case folder</span></div>
+<div class="toolbar"><span style="font-size:12px;font-weight:800;margin-right:auto">Evidence library</span><span class="pill">All types ▾</span><span class="pill">All statuses ▾</span></div>
+<div class="body"><div class="docgrid"><div class="panel"><div class="panel-head">Case folder</div><div class="tree"><div class="folder">▾ 📂 01 Filings</div><div class="file">📄 Document 01.pdf</div><div class="file">📄 Document 02.pdf</div><div class="folder">▾ 📂 02 Records</div><div class="file selected">📄 Record 03.pdf</div><div class="file">📄 Record 04.pdf</div><div class="folder">▸ 📂 03 Correspondence</div><div class="folder">▸ 📂 04 Exhibits</div></div></div>
+<div class="panel"><div class="panel-head">Document details</div><div class="details"><h2>Record 03.pdf</h2><div class="sub">02 Records / Record 03.pdf</div><div class="badges"><span class="badge">PDF</span><span class="badge">Indexed</span><span class="badge">On timeline</span></div>
+<div class="audit"><div class="tag">✓ Date audit</div><div class="big">4 March 2021</div><div class="small">OCR date near a label · medium confidence</div></div>
+<div class="editor"><label>Timeline date</label><input value="2021-03-04" /><span class="save">Save date</span></div>
+<div class="fields"><div class="field"><div class="k">PDF · RAW METADATA</div><div class="v">Producer: —<br/>Raw CreationDate: —<br/>XMP CreateDate: —</div></div><div class="field"><div class="k">DATE CANDIDATES</div><div class="v">OCR: 2021-03-04 · medium<br/>PDF: —<br/>File mtime: —</div></div><div class="field"><div class="k">EXHIBIT</div><div class="v">Exhibit 01<br/>Status: —<br/>Tags: —</div></div><div class="field"><div class="k">TEXT</div><div class="v">Indexed locally<br/>Searchable</div></div></div>
+</div></div></div></div>
+</section>
+
+<section class="screen" id="autopilot">
+<div class="header"><h1>Autopilot</h1><span class="pill">Case Autopilot · Beta</span><span class="pill">Deterministic · local only</span></div>
+<div class="body" style="padding:0"><div class="auto"><div class="auto-hero"><small>Case Autopilot · beta</small><h2>Prepare the record.<br/>You approve the result.</h2><p>Autopilot inventories the folder, reads metadata and text, audits dates, and proposes events and timelines. Nothing is added until you approve it. No model, no case data leaves this machine.</p></div>
+<div class="focuscard"><div class="eyebrow">Build a timeline around what matters</div><h3>What should this timeline be about?</h3><p>Describe a witness, issue, event or period. LexChrono finds the evidence and dates it.</p><div class="focusrow"><div><label>FOCUS</label><input placeholder="Describe a person, issue, event or period…" /></div><div><label>FROM</label><input placeholder="Optional" /></div><div><label>TO</label><input placeholder="Optional" /></div><div><label>TIMELINE NAME</label><input placeholder="Optional" /></div><div><div class="go">Build focused timeline</div></div></div></div>
+<div class="empty"><strong>No timeline built yet</strong>Select a focus above to find evidence and build a reviewable timeline.</div></div></div>
+</section>
+
+<section class="screen" id="present">
+<div class="body" style="padding:0"><div class="present"><div class="presentbar"><div class="blank">⬛ BLANK SCREEN</div><div class="arrow">◀</div><div class="arrow">▶</div><div class="showing"><small>Now showing</small><b>No exhibit selected</b><span>Choose an exhibit to present</span></div><div class="selectbox">TIMELINE<b>All evidence ▾</b></div><div class="selectbox">EXHIBIT<b>—</b></div><div class="exit">🚪 EXIT</div></div>
+<div class="stage"><div class="juryscreen">No exhibit selected</div><div class="browser"><div class="head">All exhibits</div><div class="row"><b>Exhibit 01</b>Document</div><div class="row"><b>Exhibit 02</b>Document</div><div class="row"><b>Exhibit 03</b>Image</div><div class="row"><b>Exhibit 04</b>Document</div></div></div></div></div>
+</section>
+
+</main></div>
+</body></html>

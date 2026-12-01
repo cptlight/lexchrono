@@ -1,0 +1,21 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.DS_Store
+*.log
+*.dmg
+*.msi
+*.exe
+!.github/
+
+# Release artifacts are built locally / via CI and not committed
+release/
+
+# User-supplied real-case test folder (14 GB, not part of the source)
+original/
+
+# Local llama.cpp runtime binaries are obtained separately; keep the README
+src-tauri/resources/bin/*
+!src-tauri/resources/bin/README.md
+*.gguf

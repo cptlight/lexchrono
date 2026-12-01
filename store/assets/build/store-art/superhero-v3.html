@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#070a10}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070a10"/><stop offset=".5" stop-color="#0d1118"/><stop offset="1" stop-color="#151416"/></linearGradient>
+    <radialGradient id="warm" cx="62%" cy="42%" r="58%"><stop offset="0" stop-color="#b46b3b" stop-opacity=".22"/><stop offset=".55" stop-color="#5e3b47" stop-opacity=".08"/><stop offset="1" stop-color="#070a10" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5eddd"/><stop offset=".55" stop-color="#e5d8c2"/><stop offset="1" stop-color="#cbbba2"/></linearGradient>
+    <linearGradient id="paper2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6d5"/><stop offset="1" stop-color="#cdbda4"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7bf"/><stop offset=".45" stop-color="#bd8a4b"/><stop offset="1" stop-color="#6d4623"/></linearGradient>
+    <radialGradient id="glass" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#fff9e8" stop-opacity=".12"/><stop offset=".62" stop-color="#cdbf9f" stop-opacity=".035"/><stop offset="1" stop-color="#110d10" stop-opacity=".12"/></radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".95"/><stop offset=".24" stop-color="#ff8a4d" stop-opacity=".6"/><stop offset="1" stop-color="#e8552d" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="18" dy="34" stdDeviation="30" flood-color="#000" flood-opacity=".55"/></filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="farblur"><feGaussianBlur stdDeviation="14"/></filter>
+    <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset=".48" stop-color="#070a10" stop-opacity="0"/><stop offset="1" stop-color="#070a10" stop-opacity=".92"/></radialGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a4d"/><stop offset=".5" stop-color="#ffc078"/><stop offset="1" stop-color="#e8552d"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <rect width="3840" height="2160" fill="url(#warm)"/>
+
+  <!-- archive / courtroom ambience -->
+  <g opacity=".2" stroke="#d6c4aa" stroke-width="2" fill="none">
+    <path d="M 0 1790 H 3840 M 0 1890 H 3840 M 0 2010 H 3840"/>
+    <path d="M 250 0 V 1900 M 430 0 V 1900 M 3370 0 V 1900 M 3550 0 V 1900"/>
+    <path d="M 0 250 H 3840 M 0 370 H 3840"/>
+  </g>
+  <g opacity=".12" filter="url(#farblur)">
+    <rect x="120" y="250" width="170" height="1420" fill="#cbb998"/>
+    <rect x="3350" y="250" width="170" height="1420" fill="#cbb998"/>
+    <path d="M 60 420 H 360 M 3380 420 H 3680" stroke="#e6d5b8" stroke-width="24"/>
+  </g>
+
+  <!-- back papers -->
+  <g opacity=".38" filter="url(#farblur)">
+    <rect x="620" y="560" width="720" height="940" rx="10" transform="rotate(-14 980 1030)" fill="url(#paper2)"/>
+    <rect x="2600" y="400" width="760" height="1020" rx="10" transform="rotate(12 2980 910)" fill="url(#paper2)"/>
+    <rect x="1760" y="250" width="820" height="1140" rx="10" transform="rotate(3 2170 820)" fill="#b9a58a"/>
+  </g>
+
+  <!-- pinned evidence pages -->
+  <g filter="url(#shadow)">
+    <g transform="rotate(-7 1900 1180)">
+      <rect x="1290" y="420" width="1180" height="1510" rx="8" fill="url(#paper)"/>
+      <rect x="1370" y="520" width="760" height="22" rx="6" fill="#5d574d" opacity=".55"/>
+      <rect x="1370" y="572" width="620" height="12" rx="5" fill="#8c8374" opacity=".5"/>
+      <rect x="1370" y="610" width="920" height="10" rx="4" fill="#a79c8a" opacity=".42"/>
+      <rect x="1370" y="650" width="880" height="10" rx="4" fill="#a79c8a" opacity=".42"/>
+      <rect x="1370" y="690" width="940" height="10" rx="4" fill="#a79c8a" opacity=".42"/>
+      <rect x="1370" y="760" width="300" height="190" rx="4" fill="#979083" opacity=".25"/>
+      <rect x="1730" y="760" width="300" height="190" rx="4" fill="#9d9485" opacity=".2"/>
+      <rect x="1370" y="1010" width="500" height="16" rx="5" fill="#6a6256" opacity=".55"/>
+      <rect x="1370" y="1056" width="900" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="1370" y="1096" width="860" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="1370" y="1136" width="760" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="1370" y="1210" width="560" height="16" rx="5" fill="#6a6256" opacity=".55"/>
+      <rect x="1370" y="1256" width="820" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="1370" y="1296" width="700" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="1370" y="1410" width="190" height="26" rx="5" fill="#c9b99f" opacity=".7"/>
+      <circle cx="1870" cy="440" r="15" fill="#6d4b2b"/><circle cx="1870" cy="440" r="5" fill="#ffdc9f"/>
+    </g>
+    <g transform="rotate(6 2690 1200)">
+      <rect x="2260" y="570" width="980" height="1370" rx="8" fill="url(#paper)"/>
+      <rect x="2330" y="660" width="560" height="20" rx="6" fill="#5d574d" opacity=".55"/>
+      <rect x="2330" y="710" width="760" height="10" rx="4" fill="#a79c8a" opacity=".44"/>
+      <rect x="2330" y="748" width="700" height="10" rx="4" fill="#a79c8a" opacity=".44"/>
+      <rect x="2330" y="786" width="780" height="10" rx="4" fill="#a79c8a" opacity=".44"/>
+      <rect x="2330" y="858" width="320" height="210" rx="4" fill="#9a9183" opacity=".23"/>
+      <rect x="2670" y="858" width="310" height="210" rx="4" fill="#9a9183" opacity=".2"/>
+      <rect x="2330" y="1120" width="660" height="14" rx="4" fill="#6a6256" opacity=".5"/>
+      <rect x="2330" y="1166" width="740" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="2330" y="1204" width="650" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="2330" y="1242" width="700" height="10" rx="4" fill="#a79c8a" opacity=".4"/>
+      <circle cx="2735" cy="600" r="14" fill="#6d4b2b"/><circle cx="2735" cy="600" r="5" fill="#ffdc9f"/>
+    </g>
+    <g transform="rotate(-13 1120 1500)">
+      <rect x="760" y="980" width="760" height="930" rx="8" fill="url(#paper2)"/>
+      <rect x="820" y="1060" width="450" height="18" rx="5" fill="#5d574d" opacity=".45"/>
+      <rect x="820" y="1106" width="560" height="9" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="820" y="1140" width="510" height="9" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="820" y="1174" width="580" height="9" rx="4" fill="#a79c8a" opacity=".4"/>
+      <rect x="820" y="1240" width="260" height="160" rx="4" fill="#9a9183" opacity=".2"/>
+      <circle cx="1130" cy="1012" r="13" fill="#6d4b2b"/><circle cx="1130" cy="1012" r="4" fill="#ffdc9f"/>
+    </g>
+  </g>
+
+  <!-- red thread of chronology -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 760 1740 C 1100 1520 1280 1400 1510 1250 S 1900 1110 2200 920 S 2700 700 3140 540" stroke="#e8552d" stroke-opacity=".2" stroke-width="26" filter="url(#glow)"/>
+    <path d="M 760 1740 C 1100 1520 1280 1400 1510 1250 S 1900 1110 2200 920 S 2700 700 3140 540" stroke="url(#thread)" stroke-width="6"/>
+  </g>
+
+  <!-- brass pins and agent nodes -->
+  <g filter="url(#soft)">
+    <circle cx="760" cy="1740" r="17" fill="#ffd6a3"/><circle cx="760" cy="1740" r="6" fill="#7a3b20"/>
+    <circle cx="1510" cy="1250" r="15" fill="#ffe2b8"/><circle cx="1510" cy="1250" r="5" fill="#7a3b20"/>
+    <circle cx="2200" cy="920" r="17" fill="#ff8a4d"/><circle cx="2200" cy="920" r="6" fill="#fff1d9"/>
+    <circle cx="3140" cy="540" r="12" fill="#f4d7a6"/><circle cx="3140" cy="540" r="4" fill="#6d4b2b"/>
+  </g>
+
+  <!-- brass evidence lens -->
+  <g transform="translate(0 0)">
+    <circle cx="1450" cy="880" r="420" fill="url(#glass)" stroke="url(#brass)" stroke-width="38" filter="url(#shadow)"/>
+    <circle cx="1450" cy="880" r="365" fill="none" stroke="#ffe8bf" stroke-opacity=".25" stroke-width="3"/>
+    <path d="M 1150 620 A 380 380 0 0 1 1700 620" fill="none" stroke="#fff4d9" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>
+    <g transform="rotate(45 1750 1200)">
+      <rect x="1690" y="1170" width="340" height="54" rx="27" fill="url(#brass)"/>
+      <rect x="1950" y="1170" width="80" height="54" rx="27" fill="#8e5a2b"/>
+    </g>
+    <circle cx="1450" cy="880" r="170" fill="url(#core)" opacity=".55"/>
+    <g transform="rotate(45 1450 880)"><rect x="1378" y="808" width="144" height="144" rx="20" fill="#e8552d" opacity=".92"/><rect x="1404" y="834" width="92" height="92" rx="14" fill="none" stroke="#ffe7c5" stroke-width="4"/></g>
+  </g>
+
+  <!-- dust -->
+  <g fill="#ffe5c3" filter="url(#soft)">
+    <circle cx="520" cy="460" r="7" opacity=".28"/><circle cx="930" cy="300" r="4" opacity=".2"/><circle cx="3200" cy="360" r="8" opacity=".25"/>
+    <circle cx="3370" cy="1400" r="5" opacity=".18"/><circle cx="2800" cy="1750" r="6" opacity=".18"/><circle cx="1840" cy="300" r="4" opacity=".2"/>
+  </g>
+  <rect width="3840" height="2160" fill="url(#vig)"/>
+</svg>
+</body></html>

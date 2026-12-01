@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --ink:#0d1117; --paper:#f3f0ea; --orange:#e8552d; --violet:#8b5cf6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#0d1117; color:#fff; font-family:Inter,ui-sans-serif,-apple-system,"Segoe UI",sans-serif; }
+  .scene { position:absolute; inset:0; display:none; overflow:hidden; }
+  .scene.on { display:block; }
+  .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#090d15; }
+  .shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,10,18,.45) 0%,rgba(6,10,18,0) 18%,rgba(6,10,18,0) 67%,rgba(6,10,18,.92) 100%); }
+  .topline { position:absolute;left:54px;top:38px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:22px;letter-spacing:-.02em; }
+  .logo { width:44px;height:44px;border-radius:11px;background:#fbbf24;color:#0d1117;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px; }
+  .tag { font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c4b5fd;background:rgba(15,23,42,.75);border:1px solid #423d5d;border-radius:99px;padding:7px 11px; }
+  .caption { position:absolute; left:54px; right:54px; bottom:54px; display:flex; gap:18px; align-items:flex-start; }
+  .number { flex:0 0 48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;margin-top:4px; }
+  .copy .kicker { font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#f3a88f;margin-bottom:7px; }
+  .copy h2 { margin:0;font-family:Georgia,serif;font-size:48px;line-height:1.06;letter-spacing:-.04em;text-shadow:0 2px 16px rgba(0,0,0,.5); }
+  .copy p { margin:8px 0 0;font-size:20px;color:#d8d4ca;max-width:1180px;line-height:1.4; }
+  .pillrow { display:flex;gap:8px;margin-top:12px; }
+  .pill { border:1px solid #5b6072;background:rgba(15,23,42,.7);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;color:#ebe7de; }
+  .progress { position:absolute;left:54px;right:54px;bottom:22px;height:3px;background:#363b48;border-radius:99px;overflow:hidden; }
+  .progress i { display:block;height:100%;background:var(--orange);width:16.66%; }
+  .callout { position:absolute;border:3px solid #a78bfa;border-radius:12px;box-shadow:0 0 0 5px rgba(167,139,250,.18); }
+  .callout:after { content:attr(data-label); position:absolute;left:0;top:-38px;background:#8b5cf6;color:#fff;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap; }
+  .titleScene { background:radial-gradient(circle at 70% 25%, #30204f, transparent 48%), linear-gradient(145deg,#0d1117,#151b2b 65%,#0d1117); }
+  .titleScene .inner { position:absolute;left:100px;top:160px;right:100px; }
+  .titleScene .eyebrow { font-size:16px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#b9a6ff; }
+  .titleScene h1 { font-family:Georgia,serif;font-size:106px;line-height:.98;letter-spacing:-.05em;margin:25px 0; }
+  .titleScene h1 em { color:var(--orange);font-style:normal; }
+  .titleScene p { font-size:27px;color:#cbd5e1;max-width:1050px;line-height:1.4; }
+  .titleScene .appbox { position:absolute;left:880px;top:430px;width:940px;border:1px solid #3b4355;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-1deg); }
+  .titleScene .appbox img { display:block;width:100%; }
+  .endScene { background:radial-gradient(circle at 30% 30%, #1e2b45, transparent 50%), linear-gradient(145deg,#0d1117,#171c2b 70%,#0d1117); }
+  .endScene .inner { position:absolute;left:100px;right:100px;top:250px;text-align:center; }
+  .endScene h2 { font-family:Georgia,serif;font-size:78px;line-height:1.02;letter-spacing:-.05em;margin:20px 0; }
+  .endScene p { font-size:25px;color:#cbd5e1; }
+  .endScene .biglogo { width:102px;height:102px;border-radius:26px;background:#fbbf24;color:#0d1117;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900;margin:0 auto 26px; }
+</style>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const id = (location.hash || "#s1").slice(1);
+  document.querySelectorAll(".scene").forEach((el) => el.classList.toggle("on", el.id === id));
+});
+</script>
+</head>
+<body>
+  <section class="scene titleScene" id="s1">
+    <div class="inner">
+      <div class="eyebrow">LexChrono · Courtroom chronology</div>
+      <h1>The chronology<br/>is the <em>argument.</em></h1>
+      <p>Find the evidence. Audit the dates. Build the timeline that matters.</p>
+      <div class="appbox"><img src="timeline.png" /></div>
+    </div>
+    <div class="caption">
+      <div class="number">01</div>
+      <div class="copy"><div class="kicker">Introducing LexChrono</div><h2>Your case, in order. Ready for court.</h2><p>A local-first workspace for legal teams — evidence, dates, timelines and presentation.</p><div class="pillrow"><span class="pill">Offline</span><span class="pill">Windows + macOS</span><span class="pill">No case upload</span></div></div>
+    </div>
+    <div class="progress"><i style="width:16.6%"></i></div>
+  </section>
+
+  <section class="scene" id="s2">
+    <img class="bg" src="documents.png" />
+    <div class="shade"></div>
+    <div class="caption">
+      <div class="number">02</div>
+      <div class="copy"><div class="kicker">See the record</div><h2>Every document. Every date. One evidence tree.</h2><p>PDF, XMP, EXIF, OCR and forensic metadata — alongside the source file, never instead of it.</p><div class="pillrow"><span class="pill">Raw metadata</span><span class="pill">OCR dates</span><span class="pill">Date confidence</span></div></div>
+    </div>
+    <div class="progress"><i style="width:33.2%"></i></div>
+  </section>
+
+  <section class="scene" id="s3">
+    <img class="bg" src="autopilot.png" />
+    <div class="shade"></div>
+    <div class="caption">
+      <div class="number">03</div>
+      <div class="copy"><div class="kicker">Tell it what matters</div><h2>“Build a timeline for Dr. Rivera’s MRI dispute.”</h2><p>Autopilot searches the evidence, applies the date engine, and proposes a focused chronology.</p><div class="pillrow"><span class="pill">Focused timelines</span><span class="pill">Witness / issue / period</span><span class="pill">Human approval</span></div></div>
+    </div>
+    <div class="progress"><i style="width:49.8%"></i></div>
+  </section>
+
+  <section class="scene" id="s4">
+    <img class="bg" src="timeline.png" />
+    <div class="shade"></div>
+    <div class="caption">
+      <div class="number">04</div>
+      <div class="copy"><div class="kicker">Build the argument</div><h2>Five views. One chronology.</h2><p>Vertical, horizontal, log, River or Ribbon. Mark key events, filter date issues, and present the same moments.</p><div class="pillrow"><span class="pill">Ribbon</span><span class="pill">River</span><span class="pill">Key events</span></div></div>
+    </div>
+    <div class="progress"><i style="width:66.4%"></i></div>
+  </section>
+
+  <section class="scene" id="s5">
+    <img class="bg" src="present.png" />
+    <div class="shade"></div>
+    <div class="callout" style="left:1784px;top:150px;width:115px;height:60px;border-color:#f87171;box-shadow:0 0 0 6px rgba(248,113,113,.25)" data-label="Giant red Exit"></div>
+    <div class="caption">
+      <div class="number">05</div>
+      <div class="copy"><div class="kicker">Take it to court</div><h2>Present with confidence — and a giant red Exit.</h2><p>Blank the jury screen instantly, page through exhibits, annotate, and leave the presentation unmistakably.</p><div class="pillrow"><span class="pill">Projector / TV</span><span class="pill">Jury display</span><span class="pill">Instant blank</span></div></div>
+    </div>
+    <div class="progress"><i style="width:83%"></i></div>
+  </section>
+
+  <section class="scene endScene" id="s6">
+    <div class="inner"><img class="biglogo" src="lexchrono-lattice-light-300.png" style="object-fit:cover;background:transparent;" /><div class="eyebrow">LexChrono · by TCPcore</div><h2>Case preparation<br/>with receipts.</h2><p>Local-first. Evidence-backed. Ready for court.</p><div class="pillrow" style="justify-content:center"><span class="pill">Windows + macOS</span><span class="pill">No case upload</span><span class="pill">Confidence-ranked dates</span></div></div>
+    <div class="caption" style="justify-content:center"><div class="copy" style="text-align:center"><div class="kicker">LexChrono</div><h2 style="font-size:34px">tcpcore.org/lexchrono</h2></div></div>
+    <div class="progress"><i style="width:100%"></i></div>
+  </section>
+</body>
+</html>

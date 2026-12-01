@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --ink:#0d1117; --paper:#f3f0ea; --orange:#e8552d; --violet:#7c5cff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; overflow:hidden; background:var(--ink); font-family:Inter,ui-sans-serif,-apple-system,"Segoe UI",sans-serif; color:#fff; }
+  body { width:1440px; height:2160px; position:relative; background:radial-gradient(circle at 70% 20%, #2a1f4d, transparent 45%), linear-gradient(145deg,#0d1117,#151b2b 60%,#0d1117); }
+  .grain { position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:18px 18px;opacity:.5; }
+  .top { position:relative;padding:100px 100px 0; }
+  .brand { display:flex; align-items:center; gap:18px; font-weight:800; font-size:30px; letter-spacing:-.02em; }
+  .icon { width:70px;height:70px;border-radius:18px;display:block; }
+  .eyebrow { margin-top:95px;font-size:19px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#b9a6ff; }
+  h1 { font-family:Georgia,serif; font-size:112px; line-height:.95; letter-spacing:-.055em; margin:24px 0 28px; }
+  h1 em { color:var(--orange); font-style:normal; }
+  .sub { font-size:34px;line-height:1.35;color:#c7c9d4;max-width:1050px; }
+  .app { position:relative;margin:90px 80px 0;border-radius:28px;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,.55);border:1px solid #3c4254; background:#faf8f5; }
+  .app img { display:block;width:100%;height:auto; }
+  .app:after { content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border-radius:28px; }
+  .chips { position:relative; display:flex;flex-wrap:wrap;gap:14px;margin:55px 100px 0; }
+  .chip { border:1px solid #464c5f;background:rgba(255,255,255,.055);border-radius:999px;padding:14px 22px;font-size:22px;color:#e5e2dc;font-weight:600; }
+  .foot { position:absolute;left:100px;right:100px;bottom:78px;display:flex;justify-content:space-between;align-items:end;color:#8f96a7;font-size:20px; }
+  .foot b { color:#fff;font-size:24px; }
+  body.square { width:2160px;height:2160px; }
+  body.square .top { padding:115px 125px 0; }
+  body.square .sub { max-width:1450px; }
+  body.square h1 { font-size:135px; }
+  body.square .app { margin:100px 115px 0; }
+  body.square .chips { margin-left:125px;margin-right:125px; }
+  body.square .foot { left:125px;right:125px;bottom:90px; }
+  body.portrait { width:1440px;height:2160px; }
+</style>
+</head>
+<body>
+  <script>if (location.hash === "#square") document.body.classList.add("square");</script>
+  <div class="grain"></div>
+  <div class="top">
+    <div class="brand"><img class="icon" src="lexchrono-lattice-light-300.png" alt="" style="object-fit:cover;" /> LEXCHRONO</div>
+    <div class="eyebrow">Courtroom chronology · forensic evidence</div>
+    <h1>The chronology<br/>is the <em>argument.</em></h1>
+    <p class="sub">Find the evidence. Audit the dates. Build the timeline that matters. Present it with confidence.</p>
+  </div>
+  <div class="app"><img src="timeline.png" alt="" /></div>
+  <div class="chips"><span class="chip">Confidence-ranked dates</span><span class="chip">Focused timelines</span><span class="chip">Forensic metadata</span><span class="chip">Giant red Exit</span></div>
+  <div class="foot"><div><b>LexChrono</b><br/>by TCPcore</div><div>Local-first · Windows + macOS</div></div>
+</body>
+</html>

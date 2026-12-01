@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#060a12}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080d18"/><stop offset=".45" stop-color="#0b1222"/><stop offset=".72" stop-color="#17142b"/><stop offset="1" stop-color="#070b13"/>
+    </linearGradient>
+    <radialGradient id="violet" cx="70%" cy="34%" r="55%"><stop offset="0" stop-color="#4b35a6" stop-opacity=".38"/><stop offset="1" stop-color="#4b35a6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="amber" cx="40%" cy="72%" r="50%"><stop offset="0" stop-color="#b74a25" stop-opacity=".24"/><stop offset="1" stop-color="#b74a25" stop-opacity="0"/></radialGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff8e9"/><stop offset=".55" stop-color="#ead9bd"/><stop offset="1" stop-color="#bda887"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dfb9"/><stop offset=".5" stop-color="#c89a57"/><stop offset="1" stop-color="#8a5f2c"/></linearGradient>
+    <linearGradient id="column" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c9ae" stop-opacity=".18"/><stop offset=".55" stop-color="#d8c9ae" stop-opacity=".055"/><stop offset="1" stop-color="#d8c9ae" stop-opacity="0"/></linearGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd7a1" stop-opacity=".95"/><stop offset=".24" stop-color="#ff7a45" stop-opacity=".75"/><stop offset=".58" stop-color="#e8552d" stop-opacity=".25"/><stop offset="1" stop-color="#e8552d" stop-opacity="0"/></radialGradient>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="26" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="wideGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="70"/></filter>
+    <filter id="bokeh" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="70%"><stop offset=".5" stop-color="#060a12" stop-opacity="0"/><stop offset="1" stop-color="#060a12" stop-opacity=".9"/></radialGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <rect width="3840" height="2160" fill="url(#violet)"/>
+  <rect width="3840" height="2160" fill="url(#amber)"/>
+
+  <!-- courthouse-light architecture, abstract -->
+  <g opacity=".55">
+    <rect x="250" y="250" width="112" height="1360" fill="url(#column)"/>
+    <rect x="410" y="320" width="46" height="1240" fill="url(#column)"/>
+    <rect x="626" y="405" width="22" height="1080" fill="url(#column)" opacity=".7"/>
+    <rect x="3478" y="250" width="112" height="1360" fill="url(#column)"/>
+    <rect x="3384" y="320" width="46" height="1240" fill="url(#column)"/>
+    <rect x="3192" y="405" width="22" height="1080" fill="url(#column)" opacity=".7"/>
+    <path d="M180 1010 H 700 M180 1060 H 700 M3140 1010 H 3660 M3140 1060 H 3660" stroke="#d8c9ae" stroke-opacity=".13" stroke-width="3"/>
+  </g>
+  <g opacity=".18" fill="none" stroke="#f0e5d2" stroke-width="2">
+    <path d="M 0 1830 H 3840"/><path d="M 0 1900 H 3840"/><path d="M 0 1980 H 3840"/>
+  </g>
+
+  <!-- legal aperture -->
+  <g opacity=".7">
+    <circle cx="1920" cy="1160" r="760" fill="none" stroke="#d9c7a7" stroke-opacity=".16" stroke-width="3"/>
+    <circle cx="1920" cy="1160" r="684" fill="none" stroke="#d9c7a7" stroke-opacity=".08" stroke-width="2" stroke-dasharray="2 18"/>
+    <circle cx="1920" cy="1160" r="840" fill="none" stroke="#d9c7a7" stroke-opacity=".06" stroke-width="2"/>
+  </g>
+
+  <!-- light beams behind -->
+  <g opacity=".45" filter="url(#wideGlow)">
+    <ellipse cx="1920" cy="1280" rx="420" ry="360" fill="url(#core)"/>
+    <path d="M 1920 1280 L 650 0 H 990 Z" fill="#e8552d" opacity=".035"/>
+    <path d="M 1920 1280 L 3190 0 H 2850 Z" fill="#c89a57" opacity=".03"/>
+  </g>
+
+  <!-- three agent/evidence threads -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 260 1990 C 760 1670 980 1480 1280 1360 S 1680 1280 1920 1280" stroke="#e8552d" stroke-opacity=".2" stroke-width="90" filter="url(#wideGlow)"/>
+    <path d="M 1920 80 V 1280" stroke="#f4dfb9" stroke-opacity=".16" stroke-width="110" filter="url(#wideGlow)"/>
+    <path d="M 3580 1990 C 3080 1670 2860 1480 2560 1360 S 2160 1280 1920 1280" stroke="#e8552d" stroke-opacity=".2" stroke-width="90" filter="url(#wideGlow)"/>
+
+    <path d="M 260 1990 C 760 1670 980 1480 1280 1360 S 1680 1280 1920 1280" stroke="url(#thread)" stroke-width="34" filter="url(#softGlow)"/>
+    <path d="M 1920 80 V 1280" stroke="url(#thread)" stroke-width="34" filter="url(#softGlow)"/>
+    <path d="M 3580 1990 C 3080 1670 2860 1480 2560 1360 S 2160 1280 1920 1280" stroke="url(#thread)" stroke-width="34" filter="url(#softGlow)"/>
+
+    <path d="M 260 1990 C 760 1670 980 1480 1280 1360 S 1680 1280 1920 1280" stroke="#fffbef" stroke-opacity=".65" stroke-width="3"/>
+    <path d="M 1920 80 V 1280" stroke="#fffbef" stroke-opacity=".65" stroke-width="3"/>
+    <path d="M 3580 1990 C 3080 1670 2860 1480 2560 1360 S 2160 1280 1920 1280" stroke="#fffbef" stroke-opacity=".65" stroke-width="3"/>
+  </g>
+
+  <!-- brass lattice rungs -->
+  <g fill="none" stroke="#d4ab6b" stroke-linecap="round">
+    <path d="M 1260 1040 H 2580" stroke-opacity=".48" stroke-width="5"/>
+    <path d="M 1450 1170 H 2390" stroke-opacity=".4" stroke-width="4"/>
+    <path d="M 1710 1295 H 2130" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M 1280 1360 H 2560" stroke-opacity=".18" stroke-width="2"/>
+  </g>
+
+  <!-- agent nodes -->
+  <g filter="url(#softGlow)">
+    <circle cx="1280" cy="1360" r="34" fill="#f9efd8"/><circle cx="1280" cy="1360" r="12" fill="#ffb37a"/>
+    <circle cx="2560" cy="1360" r="34" fill="#f9efd8"/><circle cx="2560" cy="1360" r="12" fill="#ffb37a"/>
+    <circle cx="1920" cy="220" r="40" fill="#e8552d"/><circle cx="1920" cy="220" r="14" fill="#ffe9cf"/>
+    <circle cx="1660" cy="1120" r="18" fill="#f9efd8"/>
+    <circle cx="2180" cy="1250" r="15" fill="#e8552d"/>
+  </g>
+
+  <!-- evidence core -->
+  <g filter="url(#softGlow)">
+    <circle cx="1920" cy="1280" r="260" fill="url(#core)"/>
+    <g transform="rotate(45 1920 1280)">
+      <rect x="1818" y="1178" width="204" height="204" rx="30" fill="#e8552d"/>
+      <rect x="1858" y="1218" width="124" height="124" rx="22" fill="none" stroke="#ffe7c5" stroke-opacity=".85" stroke-width="4"/>
+    </g>
+    <circle cx="1920" cy="1280" r="42" fill="#fff6e8"/>
+  </g>
+
+  <!-- bokeh / particles -->
+  <g fill="#f6e8cf" filter="url(#bokeh)">
+    <circle cx="540" cy="520" r="9" opacity=".35"/><circle cx="840" cy="236" r="5" opacity=".25"/><circle cx="1110" cy="760" r="7" opacity=".3"/>
+    <circle cx="3140" cy="410" r="8" opacity=".3"/><circle cx="3360" cy="830" r="5" opacity=".22"/><circle cx="2920" cy="1660" r="7" opacity=".24"/>
+    <circle cx="720" cy="1670" r="5" opacity=".2"/><circle cx="2450" cy="300" r="4" opacity=".25"/>
+    <circle cx="1980" cy="1860" r="6" fill="#e8552d" opacity=".35"/><circle cx="1650" cy="1580" r="4" fill="#e8552d" opacity=".3"/>
+  </g>
+  <rect width="3840" height="2160" fill="url(#vignette)"/>
+</svg>
+</body></html>

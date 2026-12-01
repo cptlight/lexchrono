@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LexChrono demo screens</title>
+<style>
+  :root { --ink:#151c28; --muted:#67707d; --paper:#faf8f5; --card:#fffdfa; --border:#dde3e1; --green:#2f6b4f; --blue:#2362a9; --violet:#6d4aff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink); font-family:Inter, ui-sans-serif, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+  body { display:flex; flex-direction:column; }
+  .top { height:64px; flex:0 0 64px; display:flex; align-items:center; gap:16px; padding:0 22px; background:#fffdfa; border-bottom:1px solid var(--border); }
+  .brand { display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:-.02em; }
+  .logo { width:30px;height:30px;border-radius:8px;display:block;object-fit:cover; }
+  .folder { border:1px solid var(--border); border-radius:9px; padding:7px 11px; font-size:12px; font-weight:700; }
+  .crumb { color:var(--muted); font-size:12px; }
+  .spacer { flex:1; }
+  .save { border:1px solid #cfe0d5; background:#eef6f0; color:#24543d; border-radius:8px; padding:7px 10px; font-size:11px; font-weight:700; }
+  .button { background:#111827;color:#fff;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:800; }
+  .shell { flex:1; min-height:0; display:grid; grid-template-columns:220px 1fr; }
+  .side { background:#0b1220; color:#c8d0da; padding:14px 10px; display:flex; flex-direction:column; gap:3px; }
+  .side-brand { display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;padding:0 8px 12px;font-size:13px; }
+  .side-brand .logo { width:26px;height:26px;border-radius:7px; }
+  .nav { display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600;color:#aab4c0; }
+  .nav.active { background:#2563eb;color:#fff; }
+  .nav small { display:block;font-weight:400;font-size:9px;color:#8e9baa;margin-top:1px; }
+  .nav.active small { color:#dbeafe; }
+  .content { min-width:0; overflow:hidden; background:var(--paper); }
+  .header { height:66px;display:flex;align-items:center;gap:9px;padding:0 24px;border-bottom:1px solid var(--border); }
+  .header h1 { font-family:Georgia,serif;font-size:21px;letter-spacing:-.03em;margin:0 10px 0 0; }
+  .pill { border:1px solid var(--border);background:#fffdfa;border-radius:8px;padding:6px 9px;font-size:11px;color:#4b5563;font-weight:600; }
+  .pill.dark { background:#111827;color:#fff;border-color:#111827; }
+  .pill.gold { background:#fff7df;color:#8a4b12;border-color:#f0dfb6; }
+  .toolbar { height:49px;display:flex;align-items:center;gap:8px;padding:0 24px;border-bottom:1px solid var(--border); }
+  .toolbar .title { font-size:12px;font-weight:800;margin-right:auto; }
+  .search { width:240px;height:30px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#9aa3ad;padding:7px 10px;font-size:11px; }
+  .body { padding:18px 24px; height:calc(100% - 115px); overflow:hidden; }
+
+  /* ribbon */
+  .ribbon-wrap { background:#fbf9f5;border:1px solid var(--border);border-radius:12px;height:100%;padding:14px 16px;overflow:hidden; }
+  .chapterbar { display:flex; align-items:center; gap:16px; border-bottom:1px solid #d9e2dc; padding-bottom:10px; }
+  .chapter { display:flex;align-items:center;gap:7px;font-size:11px;color:#67707d;min-width:250px; }
+  .chapter b { display:inline-flex;align-items:center;justify-content:center;width:9px;height:9px;border-radius:50%;background:#7c8f7e; }
+  .chapter:first-child b { background:#2f6b4f; }
+  .chapter:nth-child(2) b { background:#2362a9; }
+  .chapter:nth-child(3) b { background:#6d4aff; }
+  .chapter:nth-child(4) b { background:#c2410c; }
+  .chapter span { color:#9aa29c; }
+  .ribbon { display:flex; gap:20px; padding-top:15px; height:calc(100% - 42px); overflow:hidden; }
+  .col { width:230px; flex:0 0 230px; }
+  .date { color:#7a837d;font-size:10px;font-weight:600;margin-bottom:7px; }
+  .card { background:#fffdfa;border:1px solid #dde3e1;border-radius:9px;padding:9px;margin-bottom:8px;box-shadow:0 1px 1px rgba(0,0,0,.03); }
+  .card .meta { display:flex;align-items:center;gap:5px;color:#2f6b4f;font-size:8px;font-weight:700; }
+  .card .meta .star { margin-left:auto;color:#a16207;font-size:13px; }
+  .card h3 { font-size:11px;line-height:1.25;margin:5px 0 0;font-family:Georgia,serif;letter-spacing:-.01em; }
+  .card p { color:#67707d;font-size:9px;line-height:1.35;margin:4px 0 0; }
+  .photo { height:76px;background:linear-gradient(135deg,#d9e1dc,#eef1ed);border-radius:5px;margin:6px 0;position:relative;overflow:hidden; }
+  .photo:after { content:"EXHIBIT IMAGE";position:absolute;left:7px;bottom:6px;font-size:7px;color:#5a6b5d;letter-spacing:.08em; }
+  .thumbrow { display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px; }
+  .thumbrow .photo { height:51px;margin:0; }
+  .storybar { margin-top:12px;border-top:1px solid var(--border);padding-top:8px; }
+  .storybar .label { font-size:9px;font-weight:900;letter-spacing:.12em;color:#5f6865;margin-bottom:5px; }
+  .storyline { height:19px;background:linear-gradient(90deg,#dfe9e2 0 8%,#e8e2d7 8% 18%,#e4ddee 18% 28%,#f4e0d4 28% 35%,#e1e7ee 35% 100%);border-radius:3px; }
+  .storyyears { display:flex;justify-content:space-between;color:#67707d;font-size:8px;padding-top:4px; }
+
+  /* documents */
+  .docgrid { display:grid;grid-template-columns:290px 1fr;gap:16px;height:100%; }
+  .panel { background:#fffdfa;border:1px solid var(--border);border-radius:12px;overflow:hidden; }
+  .panel-head { display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-bottom:1px solid var(--border);font-size:10px;font-weight:900;letter-spacing:.1em;color:#5f6865;text-transform:uppercase; }
+  .tree { padding:7px; font-size:11px;line-height:1.9;color:#46524b; }
+  .tree .folderline { font-weight:700;color:#303a34; }
+  .tree .file { padding-left:17px;color:#56625b; }
+  .tree .file.sel { background:#2362a9;color:#fff;border-radius:5px;padding:3px 6px 3px 17px;margin-left:-2px; }
+  .tree .badge { float:right;background:#e9eeea;border-radius:9px;padding:0 5px;font-size:8px;color:#67707d;font-style:normal; }
+  .details { padding:16px 18px; overflow:hidden; }
+  .details .audit { border:1px solid #eed9b4;background:#fff9ed;border-radius:8px;padding:10px 12px; }
+  .audit .tag { font-size:8px;font-weight:900;color:#9a5b14;letter-spacing:.12em;text-transform:uppercase; }
+  .audit .big { font-family:Georgia,serif;font-size:18px;margin:4px 0 1px; }
+  .audit .small { font-size:9px;color:#7b6a55; }
+  .detailcols { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px; }
+  .fieldbox { border:1px solid #e4e9e5;border-radius:8px;padding:9px 10px; }
+  .fieldbox .k { font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#8b948d;font-weight:800; }
+  .fieldbox .v { font-size:10px;color:#303a34;margin-top:3px; }
+  .chips { display:flex;gap:5px;flex-wrap:wrap;margin-top:8px; }
+  .chip { background:#eef4ef;color:#2f6b4f;border-radius:99px;padding:3px 6px;font-size:8px;font-weight:700; }
+  .chip.amber { background:#fff3d6;color:#9a5b14; }
+  .dateeditor { display:flex;align-items:center;gap:6px;margin-top:11px;border:1px solid var(--border);border-radius:8px;padding:7px; }
+  .dateeditor label { font-size:8px;font-weight:900;letter-spacing:.08em;color:#7b847d;text-transform:uppercase; }
+  .dateeditor input { border:1px solid #cfd8d1;border-radius:5px;padding:4px 6px;font-size:9px;width:100px;background:#fff; }
+  .dateeditor .savebtn { background:#2362a9;color:#fff;border-radius:5px;padding:4px 7px;font-size:8px;font-weight:800; }
+
+  /* autopilot */
+  .auto { height:100%; background:#f4f5f8; padding:19px 24px; }
+  .auto-hero { background:linear-gradient(135deg,#101827,#291a4a 60%,#111827);border-radius:16px;padding:18px 22px;color:#fff; display:flex; align-items:flex-start; gap:20px; }
+  .auto-hero .eyebrow { font-size:8px;font-weight:900;letter-spacing:.2em;color:#c4b5fd;text-transform:uppercase; }
+  .auto-hero h2 { font-family:Georgia,serif;font-size:25px;line-height:1.05;letter-spacing:-.035em;margin:6px 0 5px; }
+  .auto-hero p { color:#cbd5e1;font-size:10px;line-height:1.5;margin:0;max-width:610px; }
+  .auto-hero .go { margin-left:auto;background:#8b5cf6;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:900;white-space:nowrap; }
+  .focuscard { background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:15px;margin-top:12px; box-shadow:0 2px 6px rgba(15,23,42,.04); }
+  .focuscard .kicker { font-size:8px;font-weight:900;letter-spacing:.18em;color:#7c3aed;text-transform:uppercase; }
+  .focuscard h3 { font-family:Georgia,serif;font-size:20px;letter-spacing:-.025em;margin:4px 0 3px; }
+  .focuscard .sub { color:#6b7280;font-size:9px;margin:0 0 10px; }
+  .focusrow { display:grid;grid-template-columns:1fr 140px 110px 110px 130px;gap:7px;align-items:end; }
+  .field label { display:block;font-size:8px;font-weight:800;color:#5b6472;margin-bottom:3px; }
+  .field input { width:100%;height:29px;border:1px solid #cfd6e0;border-radius:6px;padding:5px 8px;font-size:10px;background:#fff; }
+  .field .primary { height:30px;border-radius:6px;background:#7c3aed;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center; }
+  .result { display:grid;grid-template-columns:1fr 330px;gap:12px;margin-top:12px; }
+  .result .proposed { background:#fff;border:1px solid #e3e6ee;border-radius:12px;overflow:hidden; }
+  .result .head { display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #edf0f4;font-size:10px;font-weight:800; }
+  .result .head .count { background:#ede9fe;color:#6d28d9;border-radius:99px;padding:3px 6px;font-size:8px; }
+  .result .head .right { margin-left:auto;color:#6b7280;font-size:8px;font-weight:500; }
+  .eventrow { display:flex;gap:8px;padding:7px 12px;border-bottom:1px solid #f0f2f5;align-items:flex-start; }
+  .eventrow .check { width:9px;height:9px;border:1px solid #7c3aed;background:#7c3aed;border-radius:2px;margin-top:2px;flex:0 0 9px; }
+  .eventrow h4 { font-family:Georgia,serif;font-size:10px;margin:0; }
+  .eventrow .meta { color:#7b8490;font-size:8px;margin-top:2px; }
+  .eventrow .snippet { color:#7b8490;font-size:8px;margin-top:2px;background:#f7f8fa;border-radius:3px;padding:2px 4px; }
+  .eventrow .datebox { margin-left:auto;color:#2362a9;font-size:8px;font-weight:800;white-space:nowrap; }
+  .createbar { padding:9px 12px;display:flex;gap:8px;align-items:center;background:#fbfcfe; }
+  .createbar input { flex:1;height:28px;border:1px solid #cfd6e0;border-radius:6px;padding:5px 8px;font-size:9px;color:#374151; }
+  .createbar .create { background:#111827;color:#fff;border-radius:6px;padding:7px 10px;font-size:9px;font-weight:900;white-space:nowrap; }
+  .sidepanel { background:#fff;border:1px solid #e3e6ee;border-radius:12px;padding:11px; }
+  .sidepanel .title { font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:#98a1ad;font-weight:900;margin-bottom:7px; }
+  .mini { border:1px solid #e6e9ef;border-radius:7px;padding:7px;margin-bottom:6px; }
+  .mini b { font-size:9px;display:block; }
+  .mini span { font-size:8px;color:#7b8490; }
+  .tip { background:#fff8e8;border:1px solid #f4dfb5;border-radius:8px;padding:8px;font-size:8px;line-height:1.45;color:#8a5a16; }
+
+  /* present */
+  .present { height:100%; background:#070c16; color:#e5e7eb; padding:14px; }
+  .presentbar { display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #273248;border-radius:10px;padding:8px; }
+  .blank { background:#b91c1c;border-radius:7px;padding:10px 12px;font-size:10px;font-weight:900; }
+  .arrow { background:#1e293b;border-radius:7px;padding:9px 11px;font-size:12px;font-weight:800; }
+  .showing { min-width:320px;padding:0 10px; }
+  .showing small { display:block;font-size:7px;text-transform:uppercase;letter-spacing:.12em;color:#94a3b8; }
+  .showing b { display:block;font-size:11px;margin-top:2px; }
+  .showing span { display:block;font-size:8px;color:#94a3b8;margin-top:2px; }
+  .presentsel { border:1px solid #334155;background:#0b1220;border-radius:7px;padding:8px;font-size:8px;color:#cbd5e1; }
+  .presentsel b { display:block;color:#fff;font-size:9px;margin-top:2px; }
+  .exn { background:#1e293b;border-radius:7px;padding:8px 10px;font-size:9px;font-weight:700; }
+  .exit { margin-left:auto;background:#dc2626;border:2px solid #f87171;border-radius:9px;padding:12px 20px;font-size:13px;font-weight:900;letter-spacing:.07em;box-shadow:0 4px 14px rgba(220,38,38,.35); }
+  .stage { margin-top:10px;height:calc(100% - 73px);display:grid;grid-template-columns:1fr 220px;gap:10px; }
+  .juryscreen { background:#111827;border:1px solid #273248;border-radius:9px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden; }
+  .pdfpage { width:560px;height:790px;background:#f8f7f2;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:46px 50px;color:#20242a;transform:scale(.65); }
+  .pdfpage .letterhead { font-family:Georgia,serif;font-size:20px;font-weight:700;border-bottom:1px solid #d9d3c5;padding-bottom:14px; }
+  .pdfpage .date { font-size:11px;color:#6b7280;margin-top:17px; }
+  .pdfpage .line { height:8px;background:#e5e1d8;border-radius:2px;margin-top:9px; }
+  .pdfpage .line.short { width:62%; }
+  .pdfpage .line.mid { width:84%; }
+  .pdfpage .stamp { margin-top:30px;border:1px solid #9ca3af;color:#6b7280;display:inline-block;padding:6px 10px;font-size:9px;letter-spacing:.1em; }
+  .browser { background:#0f172a;border:1px solid #273248;border-radius:9px;overflow:hidden; }
+  .browser .head { padding:8px 10px;border-bottom:1px solid #273248;font-size:8px;font-weight:800;color:#cbd5e1; }
+  .browser .row { padding:6px 8px;border-bottom:1px solid #172033;font-size:8px;color:#94a3b8; }
+  .browser .row.on { background:#1e293b;color:#f8fafc; }
+  .browser .row b { display:block;font-size:8px;color:#e2e8f0; }
+  .transcript { margin-top:8px;background:#0f172a;border:1px solid #273248;border-radius:9px;padding:9px;font-size:8px;color:#94a3b8;line-height:1.7; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><img class="logo" src="lexchrono-lattice-300.png" alt="" style="object-fit:cover;background:transparent;" /> LexChrono</div>
+    <div class="folder">📁 Change Folder</div>
+    <div class="crumb">Riverside v. Hartley — Demo</div>
+    <div class="spacer"></div>
+    <div class="save">● Saved 12:20</div>
+    <div class="button">Preview</div>
+    <div class="button" style="background:#1e293b">Present to Court</div>
+  </div>
+  <div class="shell">
+    <aside class="side">
+      <div class="side-brand"><img class="logo" src="lexchrono-lattice-light-300.png" alt="" style="object-fit:cover;background:transparent;" /> LexChrono <span style="font-size:8px;color:#8e9baa;font-weight:400">SIMPLE MODE</span></div>
+      <div class="nav">🏠 Home <small>Start here</small></div>
+      <div class="nav" id="nav-documents">📄 Documents <small>Evidence &amp; transcripts</small></div>
+      <div class="nav active" id="nav-timeline">🕘 Timeline <small>Build the chronology</small></div>
+      <div class="nav" id="nav-autopilot">🤖 Autopilot <small>Beta case preparation</small></div>
+      <div class="nav" id="nav-present">📺 Present <small>Rehearse &amp; present</small></div>
+      <div class="nav">📊 Reports <small>Reports &amp; versions</small></div>
+      <div class="nav">👥 Team <small>People &amp; activity</small></div>
+      <div class="nav">⚙️ Settings <small>Preferences</small></div>
+      <div class="nav">❓ Help <small>How everything works</small></div>
+    </aside>
+    <main class="content" id="content"></main>
+  </div>
+<script>
+const screen = (location.hash || "#timeline").slice(1);
+const content = document.getElementById("content");
+const timeline = `
+<div class="header"><h1>Timeline — 12 moments</h1><span class="pill" style="background:#ede9fe;color:#5b21b6;border-color:#ddd6fe">Dr. Rivera treatment</span><span class="pill gold">★ 6 key events</span><span class="pill">⚠ 2 date issues</span></div>
+<div class="toolbar"><span class="title">Riverside v. Hartley</span><span class="pill dark">Timeline: Dr. Rivera treatment ▾</span><span class="pill">+ Timeline</span><span class="pill">Edit</span><div class="search">Filter moments…</div><span class="pill">All years ▾</span><span class="pill">Style settings</span><span class="pill">Filters &amp; sort</span></div>
+<div class="body"><div class="ribbon-wrap">
+  <div class="chapterbar"><div class="chapter"><b></b>2021 <span>4 events</span></div><div class="chapter"><b></b>2022 <span>3 events</span></div><div class="chapter"><b></b>2023 <span>5 events</span></div><div style="margin-left:auto;color:#8b948d;font-size:10px">Drag to pan · true elapsed time</div></div>
+  <div class="ribbon">
+    <div class="col"><div class="date">2021-03-04</div>
+      <div class="card"><div class="meta">● Mar 4, 2021 <span class="star">★</span></div><h3>Initial consultation with Dr. Rivera</h3><p>Patient reported persistent symptoms; MRI requested.</p></div>
+      <div class="card"><div class="meta">● Mar 4, 2021 <span class="star">★</span></div><h3>Clinic intake form</h3><p>History and referral details recorded.</p></div>
+    </div>
+    <div class="col"><div class="date">2021-04-11</div>
+      <div class="card"><div class="meta">● Apr 11, 2021 <span class="star">★</span></div><h3>MRI report received</h3><p>Radiology findings addressed at follow-up.</p></div>
+      <div class="card"><div class="thumbrow"><div class="photo"></div><div class="photo"></div></div><div class="meta" style="margin-top:5px">● Apr 11, 2021 <span class="star">★</span></div><h3>Imaging pages 1–2</h3></div>
+    </div>
+    <div class="col"><div class="date">2021-06-02</div>
+      <div class="card"><div class="meta">● Jun 2, 2021</div><h3>Follow-up letter</h3><p>Dr. Rivera summarises the treatment plan.</p></div>
+      <div class="card"><div class="meta">● Jun 2, 2021</div><h3>Billing record</h3><p>Consultation and imaging charges.</p></div>
+    </div>
+    <div class="col"><div class="date">2021-11-18</div>
+      <div class="card"><div class="photo"></div><div class="meta" style="margin-top:5px">● Nov 18, 2021 <span class="star">★</span></div><h3>Treatment progress note</h3><p>Ongoing symptoms and revised plan.</p></div>
+    </div>
+    <div class="col"><div class="date">2022-01-12</div>
+      <div class="card"><div class="meta">● Jan 12, 2022</div><h3>Independent review requested</h3><p>Second opinion obtained by the insurer.</p></div>
+      <div class="card"><div class="meta">● Jan 12, 2022</div><h3>Reviewer correspondence</h3><p>Questions about the MRI findings.</p></div>
+      <div class="card"><div class="photo"></div><div class="meta" style="margin-top:5px">● Jan 12, 2022</div><h3>Review report</h3></div>
+    </div>
+    <div class="col"><div class="date">2022-06-15</div>
+      <div class="card"><div class="meta">● Jun 15, 2022</div><h3>Treatment plan updated</h3><p>Revised course of treatment agreed.</p></div>
+      <div class="card"><div class="meta">● Jun 15, 2022</div><h3>Clinic progress note</h3><p>Response to revised plan.</p></div>
+      <div class="card"><div class="meta">● Jun 15, 2022</div><h3>Invoice</h3><p>Review and follow-up charges.</p></div>
+    </div>
+    <div class="col"><div class="date">2023-02-03</div>
+      <div class="card"><div class="meta">● Feb 3, 2023</div><h3>Further MRI requested</h3><p>Ongoing symptoms documented.</p></div>
+      <div class="card"><div class="photo"></div><div class="meta" style="margin-top:5px">● Feb 3, 2023</div><h3>Imaging request form</h3></div>
+    </div>
+    <div class="col"><div class="date">2023-09-21</div>
+      <div class="card"><div class="meta">● Sep 21, 2023</div><h3>Final consultation</h3><p>Long-term prognosis discussed.</p></div>
+      <div class="card"><div class="meta">● Sep 21, 2023</div><h3>Closing letter</h3><p>Summary of treatment and recommendations.</p></div>
+    </div>
+  </div>
+  <div class="storybar"><div class="label">WHOLE STORY</div><div class="storyline"></div><div class="storyyears"><span>2021</span><span>2022</span><span>2023</span><span>2024</span></div></div>
+</div></div>`;
+const documents = `
+<div class="header"><h1>Documents</h1><span class="pill">1,684 files</span><span class="pill" style="margin-left:auto">Search this library…</span><span class="pill dark">Scan case folder</span></div>
+<div class="toolbar"><span class="title">Evidence library</span><span class="pill">All types ▾</span><span class="pill">All statuses ▾</span><span class="pill">All witnesses ▾</span><span class="pill">Date issues only (32)</span></div>
+<div class="body"><div class="docgrid">
+  <div class="panel"><div class="panel-head"><span>Case folder <i class="badge">1,684</i></span><span style="letter-spacing:0;text-transform:none;font-weight:600;color:#2362a9">Expand</span></div>
+    <div class="tree">
+      <div class="folderline">▾ 📂 01 Pleadings <i class="badge">142</i></div>
+      <div class="file">📄 Statement of claim.pdf</div>
+      <div class="file">📄 Defence.pdf</div>
+      <div class="folderline">▾ 📂 02 Medical <i class="badge">318</i></div>
+      <div class="folderline" style="padding-left:14px">▾ 📂 Dr. Rivera <i class="badge">86</i></div>
+      <div class="file sel">📄 2021-03-04 consultation.pdf</div>
+      <div class="file" style="padding-left:32px">📄 2021-04-11 MRI report.pdf</div>
+      <div class="file" style="padding-left:32px">📄 2021-06-02 follow-up.pdf</div>
+      <div class="folderline">▸ 📂 03 Correspondence <i class="badge">204</i></div>
+      <div class="folderline">▸ 📂 04 Imaging <i class="badge">511</i></div>
+      <div class="folderline">▸ 📂 05 Transcripts <i class="badge">29</i></div>
+    </div>
+  </div>
+  <div class="panel"><div class="panel-head"><span>Document details</span><span style="letter-spacing:0;text-transform:none;font-weight:600;color:#2362a9">Re-analyze</span></div>
+    <div class="details">
+      <div style="display:flex;justify-content:space-between;align-items:start"><div><div style="font-family:Georgia,serif;font-size:18px;font-weight:700">2021-03-04 consultation.pdf</div><div style="font-size:9px;color:#7b8490;margin-top:2px">02 Medical / Dr. Rivera / 2021-03-04 consultation.pdf</div></div><div class="chips"><span class="chip">PDF</span><span class="chip">Indexed</span><span class="chip">On timeline</span></div></div>
+      <div class="audit" style="margin-top:11px"><div class="tag">✓ Date audit</div><div class="big">4 March 2021</div><div class="small">OCR date near a label · medium confidence · file modified 14 Oct 2026</div></div>
+      <div class="dateeditor"><label>Timeline date</label><input value="2021-03-04" /><span class="savebtn">Save date</span><span style="font-size:8px;color:#7b8490">manual override (highest)</span></div>
+      <div class="detailcols">
+        <div class="fieldbox"><div class="k">PDF · RAW METADATA</div><div class="v">Producer: Microsoft Word<br/>Raw CreationDate: D:20210304…<br/>XMP CreateDate: 2021-03-04</div></div>
+        <div class="fieldbox"><div class="k">DATE CANDIDATES</div><div class="v">OCR 2021-03-04 · medium<br/>PDF raw 2021-03-04 · medium-high<br/>File mtime 2026-10-14 · lowest</div></div>
+        <div class="fieldbox"><div class="k">EXHIBIT</div><div class="v">Exhibit 12 · Dr. Rivera<br/>Status: Admitted<br/>Tags: consultation, MRI</div></div>
+        <div class="fieldbox"><div class="k">TEXT</div><div class="v">2,184 characters indexed<br/>Searchable · OCR not needed</div></div>
+      </div>
+      <div class="detailcols" style="margin-top:10px">
+        <div class="fieldbox"><div class="k">FORENSIC AUDIT</div><div class="v">2 revisions · no malformed date offset<br/>Creation and modification order consistent</div></div>
+        <div class="fieldbox"><div class="k">EXTRACTED TEXT · PREVIEW</div><div class="v">“Patient presented on 4 March 2021 with persistent symptoms. An MRI was requested to investigate…”</div></div>
+      </div>
+      <div class="chips" style="margin-top:10px"><span class="chip">Add to timeline</span><span class="chip">Index text</span><span class="chip amber">Analyze metadata</span></div>
+    </div>
+  </div>
+</div></div>`;
+const autopilot = `
+<div class="header"><h1>Autopilot</h1><span class="pill" style="background:#ede9fe;color:#5b21b6;border-color:#ddd6fe">Case Autopilot · Beta</span><span class="pill">Deterministic · local only</span></div>
+<div class="body"><div class="auto">
+  <div class="auto-hero"><div><div class="eyebrow">Case Autopilot · beta</div><h2>Prepare the record.<br/>You approve the result.</h2><p>Autopilot inventories the folder, reads metadata and text, audits dates, and proposes events and timelines. Nothing is added until you approve it. No model, no case data leaves this machine.</p></div><div class="go">▶ Run case autopilot</div></div>
+  <div class="focuscard">
+    <div class="kicker">Build a timeline around what matters</div><h3>What should this timeline be about?</h3><p class="sub">Describe a witness, issue, event, allegation or period. LexChrono finds the evidence and dates it.</p>
+    <div class="focusrow"><div class="field"><label>FOCUS</label><input value="Dr. Rivera MRI dispute" /></div><div class="field"><label>WITNESS CONTAINS</label><input value="Dr. Rivera" /></div><div class="field"><label>FROM</label><input value="2021-01-01" /></div><div class="field"><label>TO</label><input value="2023-12-31" /></div><div class="field"><div class="primary">Build focused timeline</div></div></div>
+  </div>
+  <div class="result">
+    <div class="proposed"><div class="head"><span>Proposed timeline</span><span class="count">4 matching events</span><span class="right">4 selected</span></div>
+      <div class="eventrow"><span class="check"></span><div><h4>Initial consultation with Dr. Rivera</h4><div class="meta">2021-03-04 · OCR/document date near a label · medium</div><div class="snippet">“…patient reported persistent symptoms; MRI requested…”</div></div><span class="datebox">★ key</span></div>
+      <div class="eventrow"><span class="check"></span><div><h4>MRI report received</h4><div class="meta">2021-04-11 · PDF raw CreationDate + XMP agree · medium-high</div><div class="snippet">“…radiology findings addressed at follow-up…”</div></div><span class="datebox">★ key</span></div>
+      <div class="eventrow"><span class="check"></span><div><h4>Follow-up letter</h4><div class="meta">2021-06-02 · OCR/document date near a label · medium</div><div class="snippet">“…summarises the treatment plan…”</div></div><span class="datebox">★ key</span></div>
+      <div class="eventrow"><span class="check"></span><div><h4>Treatment progress note</h4><div class="meta">2021-11-18 · EXIF DateTimeOriginal · high</div><div class="snippet">“…ongoing symptoms and revised plan…”</div></div><span class="datebox">★ key</span></div>
+      <div class="createbar"><input value="Dr. Rivera treatment and MRI" /><span class="create">Create timeline (4)</span></div>
+    </div>
+    <div class="sidepanel"><div class="title">Run summary</div><div class="mini"><b>1,684 documents</b><span>indexed case folder</span></div><div class="mini"><b>4 focused events</b><span>built around Dr. Rivera MRI</span></div><div class="mini"><b>2 date issues</b><span>review before presenting</span></div><div class="tip"><b>What this does</b><br/>Searches indexed text plus filenames, tags, witness and notes. Manual dates always win.</div></div>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:11px 13px"><div class="title">Review queue · 3 items</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <div class="mini" style="margin:0"><b>⚠ Date red flag · Ex 18</b><span>PDF metadata disagree — OCR date used; review before approval.</span></div>
+    <div class="mini" style="margin:0"><b>Duplicate · Ex 21 / Ex 22</b><span>Same document appears twice; merge keeps annotations and timeline references.</span></div>
+    <div class="mini" style="margin:0"><b>No usable date · scan-07</b><span>No metadata or OCR date found; set a manual date if relevant.</span></div>
+  </div></div>
+</div></div>`;
+const present = `
+<div class="header" style="background:#0f172a;color:#e5e7eb;border-color:#273248"><h1 style="color:#fff">Present</h1><span class="pill" style="background:#0f172a;color:#e5e7eb;border-color:#334155">Dr. Rivera treatment</span><span class="pill" style="background:#7f1d1d;color:#fecaca;border-color:#991b1b;margin-left:auto">ON AIR</span></div>
+<div class="body" style="padding:0;height:calc(100% - 66px)"><div class="present">
+  <div class="presentbar"><div class="blank">⬛ BLANK SCREEN</div><div class="arrow">◀</div><div class="arrow">▶</div><div class="showing"><small>Now showing</small><b>Exhibit 12 · Initial consultation with Dr. Rivera</b><span>4 March 2021 · page 1</span></div><div class="presentsel">TIMELINE<b>Dr. Rivera treatment ▾</b></div><div class="exn">Ex # 12 &nbsp; Go</div><div class="exit">🚪 EXIT</div></div>
+  <div class="stage"><div class="juryscreen"><div class="pdfpage"><div class="letterhead">Riverside Medical Clinic</div><div class="date">4 March 2021</div><div style="font-family:Georgia,serif;font-size:13px;margin-top:18px">Consultation note — Dr. A. Rivera</div><div class="line"></div><div class="line mid"></div><div class="line"></div><div class="line short"></div><div class="line mid"></div><div class="line"></div><div class="stamp">CONFIDENTIAL · EXHIBIT 12</div></div></div><div><div class="browser"><div class="head">All exhibits</div><div class="row on"><b>Ex 10 · Intake form</b>2021-03-04</div><div class="row"><b>Ex 12 · Consultation</b>2021-03-04</div><div class="row"><b>Ex 14 · MRI report</b>2021-04-11</div><div class="row"><b>Ex 18 · Follow-up</b>2021-06-02</div><div class="row"><b>Ex 21 · Progress note</b>2021-11-18</div></div><div class="transcript"><b style="color:#e2e8f0">Transcript · Dr. Rivera</b><br/>Q. When did you first request the MRI?<br/>A. At the initial consultation, on 4 March.</div></div></div>
+</div></div>`;
+content.innerHTML = screen === "documents" ? documents : screen === "autopilot" ? autopilot : screen === "present" ? present : timeline;
+const activeNav = screen === "autopilot" ? "nav-autopilot" : screen === "documents" ? "nav-documents" : screen === "present" ? "nav-present" : "nav-timeline";
+document.querySelectorAll(".nav").forEach((element) => element.classList.remove("active"));
+document.getElementById(activeNav)?.classList.add("active");
+</script>
+</body>
+</html>

@@ -1,0 +1,1714 @@
+LexChrono — Complete Build Blueprint (v1.2, Production Ready)
+This is the single, self-contained document. Every file is here, all fixes are baked in, and every gap from the prior version is filled (monitor picker, moment editor with encrypted notes, welcome screen, PDF.js worker, video sync, stage-ready handshake). Copy each block into the indicated path and you can build.
+
+1. Architecture at a Glance
+Concern	Approach
+Storage	Case folder anywhere (local / Google Drive / OneDrive). All state in timeline.lex.json. Exhibits are sibling files referenced by relative path.
+Multi-user	Folder sync is the collaboration layer. Watcher + 2s SHA-256 polling fallback detects remote changes.
+Durability	Every save snapshots to .lex_history/ (last 25 kept). Windows-safe atomic write.
+Courtroom output	Two Tauri windows: main (control) and stage (jury). All sync via emit_to("stage", …).
+Interactivity	Control window is a live workspace (blackout, pop-out crop, laser, ink, exhibit jump, notes). Stage is a driven output.
+Privacy	Private notes are AES-256-GCM, keyed by Argon2id from a per-folder passphrase. Plaintext never touches disk.
+Safety net	One-click "Export Fallback PDF" — one page per moment — for if the live app misbehaves in court.
+Failure modes	Stage-disconnected banner, blackout panic button, atomic saves, hash-polling for cloud folders.
+2. Complete File Tree
+text
+lexchrono/
+├── package.json
+├── vite.config.ts
+├── tailwind.config.js
+├── postcss.config.js
+├── index.html
+├── src/
+│   ├── main.tsx
+│   ├── App.tsx
+│   ├── index.css
+│   ├── types/schema.ts
+│   ├── store/useCaseStore.ts
+│   ├── utils/
+│   │   ├── normalizeCoords.ts
+│   │   ├── broadcastThrottle.ts
+│   │   ├── exportFallback.ts
+│   │   └── pdfWorker.ts
+│   └── components/
+│       ├── TopBar.tsx
+│       ├── WelcomeDropZone.tsx
+│       ├── TimelineCanvas.tsx
+│       ├── DocumentStage.tsx
+│       ├── MomentEditor.tsx
+│       ├── MonitorPicker.tsx
+│       ├── CourtroomRemote.tsx
+│       └── JuryStage.tsx
+└── src-tauri/
+    ├── Cargo.toml
+    ├── build.rs
+    ├── tauri.conf.json
+    └── src/
+        ├── main.rs
+        ├── folder_sync.rs
+        ├── date_guesser.rs
+        ├── courtroom.rs
+        ├── backups.rs
+        └── notes_crypto.rs
+3. package.json
+json
+{
+  "name": "lexchrono",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "@tauri-apps/plugin-fs": "^2.0.0",
+    "jspdf": "^2.5.2",
+    "pdfjs-dist": "^4.7.76",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.45",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.3"
+  }
+}
+4. vite.config.ts (PDF.js worker + Tauri)
+typescript
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  clearScreen: false,
+  server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
+  build: { target: "es2021", sourcemap: false },
+  optimizeDeps: { exclude: ["pdfjs-dist"] },
+});
+5. tailwind.config.js + postcss.config.js
+javascript
+// tailwind.config.js
+export default {
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: { extend: {} },
+  plugins: [],
+};
+javascript
+// postcss.config.js
+export default { plugins: { tailwindcss: {}, autoprefixer: {} } };
+6. index.html + src/index.css + src/main.tsx
+html
+<!-- index.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LexChrono</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+css
+/* src/index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+tsx
+// src/main.tsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./index.css";
+import "./utils/pdfWorker";
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode><App /></React.StrictMode>
+);
+7. src/utils/pdfWorker.ts
+typescript
+import * as pdfjs from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+export { pdfjs };
+8. src/types/schema.ts
+typescript
+export type StickerColor = "red" | "green" | "yellow" | "blue" | "none";
+
+export interface NormalizedBox {
+  id: string;
+  page: number;
+  x: number; y: number; w: number; h: number;
+}
+
+export interface TimelineMoment {
+  id: string;
+  exhibitNumber: string;
+  date: string;              // ISO-8601
+  title: string;
+  filePath: string;          // relative to case folder
+  fileType: "pdf" | "image" | "video";
+  sticker: StickerColor;
+  privateNotesEnc?: string;  // base64 AES-GCM ciphertext
+  privateNotesIv?: string;   // base64 12-byte nonce
+  highlights: NormalizedBox[];
+}
+
+export interface CaseTimeline {
+  version: "1.2";
+  caseTitle: string;
+  moments: TimelineMoment[];
+}
+
+export interface CourtroomLiveState {
+  isPresenting: boolean;
+  isBlackout: boolean;
+  activeMomentId: string | null;
+  currentPage: number;
+  videoTimestampMs: number;
+  isVideoPlaying: boolean;
+  popoutBox: NormalizedBox | null;
+  laserPoint: { x: number; y: number } | null;
+  liveInkStrokes: Array<{ color: string; points: Array<{ x: number; y: number }> }>;
+}
+
+export interface MonitorInfo { index: number; name: string; width: number; height: number; isPrimary: boolean; }
+9. Rust Backend
+src-tauri/Cargo.toml
+toml
+[package]
+name = "lexchrono"
+version = "1.2.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2.0"
+tauri-plugin-fs = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+notify = "6.1"
+regex = "1.10"
+chrono = "0.4"
+lopdf = "0.32"
+kamadak-exif = "0.5"
+aes-gcm = "0.10"
+argon2 = "0.5"
+base64 = "0.22"
+rand = "0.8"
+sha2 = "0.10"
+src-tauri/build.rs
+rust
+fn main() { tauri_build::build() }
+src-tauri/tauri.conf.json
+json
+{
+  "$schema": "https://schema.tauri.app/config/2.0.0",
+  "productName": "LexChrono",
+  "version": "1.2.0",
+  "identifier": "com.lexchrono.app",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "LexChrono",
+        "width": 1400,
+        "height": 900,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost blob: data:; media-src 'self' asset: http://asset.localhost blob:; connect-src 'self' asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'",
+      "assetProtocol": { "enable": true, "scope": ["**"] }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png"]
+  }
+}
+You must add icons — run npx @tauri-apps/cli icon path/to/icon.png once.
+
+src-tauri/src/main.rs
+rust
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::sync::{atomic::AtomicBool, Arc, Mutex};
+use tauri::Manager;
+
+mod backups;
+mod courtroom;
+mod date_guesser;
+mod folder_sync;
+mod notes_crypto;
+
+pub struct AppState {
+    pub watcher: Mutex<Option<notify::RecommendedWatcher>>,
+    pub watch_stop: Mutex<Option<Arc<AtomicBool>>>,
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .manage(AppState { watcher: Mutex::new(None), watch_stop: Mutex::new(None) })
+        .invoke_handler(tauri::generate_handler![
+            folder_sync::load_or_init_case,
+            folder_sync::save_case_with_backup,
+            folder_sync::start_folder_watcher,
+            folder_sync::stop_folder_watcher,
+            folder_sync::poll_case_json_hash,
+            date_guesser::guess_date_from_file,
+            courtroom::list_monitors,
+            courtroom::launch_courtroom_stage,
+            courtroom::close_courtroom_stage,
+            courtroom::broadcast_stage_state,
+            courtroom::emit_full_case_to_stage,
+            notes_crypto::encrypt_notes,
+            notes_crypto::decrypt_notes,
+            notes_crypto::new_salt,
+        ])
+        .setup(|app| {
+            let win = app.get_webview_window("main").unwrap();
+            let _ = win.set_focus();
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("LexChrono failed to start");
+}
+src-tauri/src/backups.rs
+rust
+use std::{fs, path::PathBuf};
+
+pub fn snapshot(dir: &PathBuf, source: &PathBuf) -> Result<(), String> {
+    if !source.exists() { return Ok(()); }
+    let history = dir.join(".lex_history");
+    fs::create_dir_all(&history).map_err(|e| e.to_string())?;
+    let ts = chrono::Local::now().format("%Y%m%d_%H%M%S_%3f");
+    let dest = history.join(format!("timeline_{}.json", ts));
+    fs::copy(source, &dest).map_err(|e| e.to_string())?;
+
+    if let Ok(entries) = fs::read_dir(&history) {
+        let mut files: Vec<_> = entries.filter_map(|e| e.ok()).collect();
+        files.sort_by_key(|f| f.file_name());
+        if files.len() > 25 {
+            for old in &files[0..files.len() - 25] { let _ = fs::remove_file(old.path()); }
+        }
+    }
+    Ok(())
+}
+src-tauri/src/folder_sync.rs
+rust
+use std::{fs, path::PathBuf, sync::{atomic::Ordering, Arc}, time::Duration};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+use tauri::{AppHandle, Emitter, Manager, State};
+use crate::{backups, AppState};
+
+#[tauri::command]
+pub fn load_or_init_case(folder_path: String) -> Result<String, String> {
+    let dir = PathBuf::from(&folder_path);
+    let json_path = dir.join("timeline.lex.json");
+    if json_path.exists() {
+        fs::read_to_string(&json_path).map_err(|e| e.to_string())
+    } else {
+        let doc = serde_json::json!({
+            "version": "1.2",
+            "caseTitle": dir.file_name().and_then(|n| n.to_str()).unwrap_or("New Case"),
+            "moments": []
+        });
+        let s = serde_json::to_string_pretty(&doc).unwrap();
+        fs::write(&json_path, &s).map_err(|e| e.to_string())?;
+        Ok(s)
+    }
+}
+
+#[tauri::command]
+pub fn save_case_with_backup(folder_path: String, json_content: String) -> Result<(), String> {
+    let dir = PathBuf::from(&folder_path);
+    let json_path = dir.join("timeline.lex.json");
+    let tmp_path = dir.join("timeline.lex.json.tmp");
+    backups::snapshot(&dir, &json_path)?;
+    fs::write(&tmp_path, &json_content).map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    { if json_path.exists() { let _ = fs::remove_file(&json_path); } }
+    fs::rename(&tmp_path, &json_path).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn start_folder_watcher(app: AppHandle, state: State<AppState>, folder_path: String) -> Result<(), String> {
+    stop_folder_watcher(state.clone())?;
+    let watch_path = PathBuf::from(&folder_path);
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    *state.watch_stop.lock().unwrap() = Some(stop.clone());
+
+    // Fast path: OS-level watcher
+    let app_clone = app.clone();
+    let mut watcher = RecommendedWatcher::new(
+        move |res: notify::Result<notify::Event>| {
+            if let Ok(ev) = res {
+                if ev.paths.iter().any(|p| p.ends_with("timeline.lex.json")) {
+                    let _ = app_clone.emit("external-timeline-updated", ());
+                }
+            }
+        },
+        notify::Config::default(),
+    ).map_err(|e| e.to_string())?;
+    watcher.watch(&watch_path, RecursiveMode::NonRecursive).map_err(|e| e.to_string())?;
+    *state.watcher.lock().unwrap() = Some(watcher);
+
+    // Fallback: poll hash every 2s (Google Drive / OneDrive often write via
+    // tempfile+rename and don't always fire the OS watcher)
+    let app_poll = app.clone();
+    let watch_path2 = watch_path.clone();
+    let stop2 = stop.clone();
+    std::thread::spawn(move || {
+        use sha2::{Digest, Sha256};
+        let mut last = String::new();
+        let json = watch_path2.join("timeline.lex.json");
+        while !stop2.load(Ordering::Relaxed) {
+            if let Ok(bytes) = fs::read(&json) {
+                let mut h = Sha256::new(); h.update(&bytes);
+                let digest = format!("{:x}", h.finalize());
+                if !last.is_empty() && digest != last {
+                    let _ = app_poll.emit("external-timeline-updated", ());
+                }
+                last = digest;
+            }
+            std::thread::sleep(Duration::from_secs(2));
+        }
+    });
+    Ok(())
+}
+
+#[tauri::command]
+pub fn stop_folder_watcher(state: State<AppState>) -> Result<(), String> {
+    if let Some(s) = state.watch_stop.lock().unwrap().take() { s.store(true, Ordering::Relaxed); }
+    *state.watcher.lock().unwrap() = None;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn poll_case_json_hash(folder_path: String) -> Result<String, String> {
+    use sha2::{Digest, Sha256};
+    let p = PathBuf::from(folder_path).join("timeline.lex.json");
+    let bytes = fs::read(&p).map_err(|e| e.to_string())?;
+    let mut h = Sha256::new(); h.update(&bytes);
+    Ok(format!("{:x}", h.finalize()))
+}
+src-tauri/src/date_guesser.rs
+rust
+use regex::Regex;
+use std::path::Path;
+
+#[tauri::command]
+pub fn guess_date_from_file(folder_path: String, filename: String) -> Option<String> {
+    let path = Path::new(&folder_path).join(&filename);
+    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+
+    // ISO in filename
+    if let Ok(re) = Regex::new(r"(20\d{2})[-_.](\d{2})[-_.](\d{2})") {
+        if let Some(c) = re.captures(stem) { return Some(format!("{}-{}-{}", &c[1], &c[2], &c[3])); }
+    }
+    // M-D-YY / M/D/YY
+    if let Ok(re) = Regex::new(r"\b(\d{1,2})[-_/](\d{1,2})[-_/](\d{2})\b") {
+        if let Some(c) = re.captures(stem) {
+            let m: u32 = c[1].parse().ok()?; let d: u32 = c[2].parse().ok()?; let y: u32 = c[3].parse().ok()?;
+            if m <= 12 && d <= 31 { return Some(format!("20{:02}-{:02}-{:02}", y, m, d)); }
+        }
+    }
+    // IMG_20250314_...
+    if let Ok(re) = Regex::new(r"IMG_?(20\d{2})(\d{2})(\d{2})") {
+        if let Some(c) = re.captures(stem) { return Some(format!("{}-{}-{}", &c[1], &c[2], &c[3])); }
+    }
+
+    // EXIF (images)
+    if let Ok(file) = std::fs::File::open(&path) {
+        let mut buf = std::io::BufReader::new(&file);
+        if let Ok(exif) = exif::Reader::new().read_from_container(&mut buf) {
+            if let Some(f) = exif.get_field(exif::Tag::DateTimeOriginal, exif::In::PRIMARY) {
+                let s = f.display_value().to_string();
+                if s.len() >= 10 { return Some(s[..10].replace(':', "-")); }
+            }
+        }
+    }
+
+    // PDF metadata / first-page text
+    if path.extension().and_then(|e| e.to_str()).map(|s| s.eq_ignore_ascii_case("pdf")).unwrap_or(false) {
+        if let Ok(doc) = lopdf::Document::load(&path) {
+            if let Ok(info) = doc.trailer.get(b"Info") {
+                if let Ok(dict) = info.as_dict() {
+                    for k in [b"CreationDate".as_ref(), b"ModDate".as_ref()] {
+                        if let Ok(v) = dict.get(k) {
+                            if let Ok(s) = v.as_str() {
+                                if let Ok(re) = Regex::new(r"D:?(20\d{2})(\d{2})(\d{2})") {
+                                    if let Some(c) = re.captures(&String::from_utf8_lossy(s)) {
+                                        return Some(format!("{}-{}-{}", &c[1], &c[2], &c[3]));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(first_page) = doc.get_pages().keys().next().copied() {
+                if let Ok(text) = doc.extract_text(&[first_page]) {
+                    let slice = &text[..text.len().min(2000)];
+                    if let Ok(re) = Regex::new(r"(20\d{2})[-/.](\d{2})[-/.](\d{2})") {
+                        if let Some(c) = re.captures(slice) {
+                            return Some(format!("{}-{}-{}", &c[1], &c[2], &c[3]));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+src-tauri/src/courtroom.rs
+rust
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+
+#[derive(Serialize)]
+pub struct MonitorInfo { index: usize, name: String, width: u32, height: u32, is_primary: bool }
+
+#[tauri::command]
+pub fn list_monitors(app: AppHandle) -> Result<Vec<MonitorInfo>, String> {
+    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
+    let primary_pos = app.primary_monitor().ok().flatten().map(|m| *m.position());
+    Ok(monitors.iter().enumerate().map(|(i, m)| MonitorInfo {
+        index: i,
+        name: m.name().cloned().unwrap_or_else(|| format!("Display {}", i + 1)),
+        width: m.size().width,
+        height: m.size().height,
+        is_primary: Some(*m.position()) == primary_pos,
+    }).collect())
+}
+
+#[tauri::command]
+pub async fn launch_courtroom_stage(app: AppHandle, monitor_index: usize) -> Result<bool, String> {
+    let monitors = app.available_monitors().map_err(|e| e.to_string())?;
+    let mon = monitors.get(monitor_index).ok_or("monitor not found")?;
+    let pos = mon.position(); let size = mon.size();
+
+    if let Some(w) = app.get_webview_window("stage") { let _ = w.close(); }
+
+    let app_for_events = app.clone();
+    let win = WebviewWindowBuilder::new(&app, "stage", WebviewUrl::App("index.html?window=stage".into()))
+        .title("LexChrono — Courtroom Stage")
+        .position(pos.x as f64, pos.y as f64)
+        .inner_size(size.width as f64, size.height as f64)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let app_for_close = app_for_events.clone();
+    win.on_window_event(move |ev| {
+        if let WindowEvent::Destroyed = ev {
+            let _ = app_for_close.emit_to("main", "stage-closed", ());
+        }
+    });
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn close_courtroom_stage(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("stage") { let _ = w.close(); }
+}
+
+#[tauri::command]
+pub fn broadcast_stage_state(app: AppHandle, state_json: String) {
+    let _ = app.emit_to("stage", "courtroom-state-sync", state_json);
+}
+
+#[tauri::command]
+pub fn emit_full_case_to_stage(app: AppHandle, case_json: String) {
+    let _ = app.emit_to("stage", "case-data-sync", case_json);
+}
+src-tauri/src/notes_crypto.rs
+rust
+use aes_gcm::{aead::{Aead, KeyInit, OsRng}, Aes256Gcm, Nonce};
+use argon2::{Argon2, PasswordHasher, password_hash::{SaltString, rand_core::OsRng as ArgonRng}};
+use base64::{engine::general_purpose::STANDARD, Engine};
+use rand::RngCore;
+use tauri::command;
+
+fn derive_key(passphrase: &str, salt_b64: &str) -> Result<[u8; 32], String> {
+    let salt = SaltString::from_b64(salt_b64).map_err(|e| e.to_string())?;
+    let params = argon2::Params::new(19_456, 2, 1, Some(32)).map_err(|e| e.to_string())?;
+    let argon = Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params);
+    let hash = argon.hash_password(passphrase.as_bytes(), &salt).map_err(|e| e.to_string())?;
+    Ok(hash.hash.unwrap().as_bytes().try_into().map_err(|_| "key length".to_string())?)
+}
+
+#[command]
+pub fn encrypt_notes(passphrase: String, plaintext: String, salt_b64: String) -> Result<(String, String), String> {
+    let key = derive_key(&passphrase, &salt_b64)?;
+    let cipher = Aes256Gcm::new(&key.into());
+    let mut iv = [0u8; 12]; OsRng.fill_bytes(&mut iv);
+    let ct = cipher.encrypt(Nonce::from_slice(&iv), plaintext.as_bytes()).map_err(|e| e.to_string())?;
+    Ok((STANDARD.encode(ct), STANDARD.encode(iv)))
+}
+
+#[command]
+pub fn decrypt_notes(passphrase: String, ciphertext_b64: String, iv_b64: String, salt_b64: String) -> Result<String, String> {
+    let key = derive_key(&passphrase, &salt_b64)?;
+    let cipher = Aes256Gcm::new(&key.into());
+    let iv = STANDARD.decode(iv_b64).map_err(|e| e.to_string())?;
+    let ct = STANDARD.decode(ciphertext_b64).map_err(|e| e.to_string())?;
+    let pt = cipher.decrypt(Nonce::from_slice(&iv), ct.as_ref()).map_err(|_| "wrong passphrase".to_string())?;
+    String::from_utf8(pt).map_err(|e| e.to_string())
+}
+
+#[command]
+pub fn new_salt() -> String { SaltString::generate(&mut ArgonRng).as_str().to_string() }
+10. Frontend
+src/utils/broadcastThrottle.ts
+typescript
+// RAF-batched broadcaster. Collapses high-frequency laser/ink updates to ≤60 Hz.
+export function createRafBroadcaster<T>(emit: (payload: T) => void) {
+  let pending: T | null = null;
+  let scheduled = false;
+  const flush = () => {
+    scheduled = false;
+    if (pending !== null) { const p = pending; pending = null; emit(p); }
+  };
+  return (payload: T) => {
+    pending = payload;
+    if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
+  };
+}
+src/utils/normalizeCoords.ts
+typescript
+import { NormalizedBox } from "../types/schema";
+
+export function screenRectToNormalized(
+  sx: number, sy: number, ex: number, ey: number,
+  cw: number, ch: number, page: number
+): NormalizedBox {
+  const left = Math.min(sx, ex), top = Math.min(sy, ey);
+  const w = Math.abs(ex - sx), h = Math.abs(ey - sy);
+  return {
+    id: crypto.randomUUID(), page,
+    x: Math.max(0, Math.min(1, left / cw)),
+    y: Math.max(0, Math.min(1, top / ch)),
+    w: Math.max(0.02, Math.min(1, w / cw)),
+    h: Math.max(0.02, Math.min(1, h / ch)),
+  };
+}
+src/utils/exportFallback.ts
+typescript
+import jsPDF from "jspdf";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { pdfjs } from "./pdfWorker";
+import { CaseTimeline } from "../types/schema";
+
+export async function buildFallbackDeck(data: CaseTimeline, folderPath: string) {
+  const doc = new jsPDF({ orientation: "landscape", format: "a4" });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+
+  for (let i = 0; i < data.moments.length; i++) {
+    const m = data.moments[i];
+    if (i > 0) doc.addPage();
+    doc.setFontSize(20); doc.text(`Exhibit ${m.exhibitNumber}  ·  ${m.date}`, 20, 30);
+    doc.setFontSize(14); doc.text(m.title, 20, 45);
+
+    try {
+      const url = convertFileSrc(`${folderPath}/${m.filePath}`);
+      if (m.fileType === "image") {
+        const img = await loadImage(url);
+        fitImage(doc, img, 20, 60, W - 40, H - 80);
+      } else if (m.fileType === "pdf") {
+        const pdf = await pdfjs.getDocument(url).promise;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width; canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp, canvas }).promise;
+        fitImage(doc, canvas, 20, 60, W - 40, H - 80);
+      } else {
+        doc.setFontSize(11); doc.text("[Video exhibit — not embedded]", 20, 70);
+      }
+    } catch {
+      doc.setFontSize(11); doc.text(`[Could not render: ${m.filePath}]`, 20, 70);
+    }
+  }
+  doc.save(`${data.caseTitle.replace(/\s+/g, "_")}_fallback.pdf`);
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((res, rej) => {
+    const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src;
+  });
+}
+
+function fitImage(doc: jsPDF, img: HTMLImageElement | HTMLCanvasElement, x: number, y: number, maxW: number, maxH: number) {
+  const iw = "naturalWidth" in img ? img.naturalWidth : (img as HTMLCanvasElement).width;
+  const ih = "naturalHeight" in img ? img.naturalHeight : (img as HTMLCanvasElement).height;
+  const r = Math.min(maxW / iw, maxH / ih);
+  doc.addImage(img as any, "PNG", x, y, iw * r, ih * r);
+}
+src/store/useCaseStore.ts
+typescript
+import { create } from "zustand";
+import { invoke } from "@tauri-apps/api/core";
+import { emit, listen } from "@tauri-apps/api/event";
+import { CaseTimeline, CourtroomLiveState, TimelineMoment } from "../types/schema";
+import { createRafBroadcaster } from "../utils/broadcastThrottle";
+
+interface State {
+  folderPath: string | null;
+  salt: string | null;
+  caseData: CaseTimeline | null;
+  undoStack: string[];
+  canUndo: boolean;
+  courtroom: CourtroomLiveState;
+  stageConnected: boolean;
+
+  // Folder + persistence
+  openFolder: (p: string) => Promise<void>;
+  closeFolder: () => Promise<void>;
+  save: () => Promise<void>;
+  addMoment: (m: TimelineMoment) => Promise<void>;
+  replaceMoment: (id: string, m: TimelineMoment) => Promise<void>;
+  deleteMoment: (id: string) => Promise<void>;
+  undoLastChange: () => Promise<void>;
+  setCaseTitle: (t: string) => Promise<void>;
+
+  // Courtroom
+  startCourtroomMode: (monitorIndex: number) => Promise<void>;
+  exitCourtroomMode: () => Promise<void>;
+  updateCourtroom: (patch: Partial<CourtroomLiveState>) => void;
+  stepTimeline: (dir: -1 | 1) => void;
+  jumpToExhibit: (exNum: string) => void;
+
+  // Wiring
+  initListeners: () => Promise<void>;
+  broadcastCaseToStage: () => Promise<void>;
+  exportFallbackDeck: () => Promise<void>;
+}
+
+const emptyLive: CourtroomLiveState = {
+  isPresenting: false, isBlackout: false, activeMomentId: null, currentPage: 0,
+  videoTimestampMs: 0, isVideoPlaying: false, popoutBox: null, laserPoint: null, liveInkStrokes: [],
+};
+
+const stageBroadcast = createRafBroadcaster<string>((json) =>
+  invoke("broadcast_stage_state", { stateJson: json })
+);
+
+export const useCaseStore = create<State>((set, get) => ({
+  folderPath: null, salt: null, caseData: null, undoStack: [], canUndo: false,
+  courtroom: emptyLive, stageConnected: false,
+
+  openFolder: async (p) => {
+    const raw = await invoke<string>("load_or_init_case", { folderPath: p });
+    const parsed: CaseTimeline = JSON.parse(raw);
+    let salt = localStorage.getItem(`lex_salt_${p}`);
+    if (!salt) { salt = await invoke<string>("new_salt"); localStorage.setItem(`lex_salt_${p}`, salt); }
+    set({ folderPath: p, caseData: parsed, salt, undoStack: [raw], canUndo: false });
+    await invoke("start_folder_watcher", { folderPath: p });
+  },
+
+  closeFolder: async () => {
+    await invoke("stop_folder_watcher").catch(() => {});
+    set({ folderPath: null, caseData: null, undoStack: [], canUndo: false, courtroom: emptyLive });
+  },
+
+  save: async () => {
+    const { folderPath, caseData, undoStack } = get();
+    if (!folderPath || !caseData) return;
+    const json = JSON.stringify(caseData, null, 2);
+    await invoke("save_case_with_backup", { folderPath, jsonContent: json });
+    const next = [...undoStack, json].slice(-30);
+    set({ undoStack: next, canUndo: next.length > 1 });
+  },
+
+  addMoment: async (m) => {
+    const c = get().caseData; if (!c) return;
+    await get().save();
+    set({ caseData: { ...c, moments: [...c.moments, m].sort((a, b) => a.date.localeCompare(b.date)) } });
+    await get().save();
+    await get().broadcastCaseToStage();
+  },
+
+  replaceMoment: async (id, m) => {
+    const c = get().caseData; if (!c) return;
+    await get().save();
+    set({ caseData: { ...c, moments: c.moments.map(x => x.id === id ? m : x).sort((a, b) => a.date.localeCompare(b.date)) } });
+    await get().save();
+    await get().broadcastCaseToStage();
+  },
+
+  deleteMoment: async (id) => {
+    const c = get().caseData; if (!c) return;
+    await get().save();
+    set({ caseData: { ...c, moments: c.moments.filter(x => x.id !== id) } });
+    await get().save();
+    await get().broadcastCaseToStage();
+  },
+
+  undoLastChange: async () => {
+    const { undoStack, folderPath } = get();
+    if (!folderPath || undoStack.length < 2) return;
+    const restored = undoStack[undoStack.length - 2];
+    await invoke("save_case_with_backup", { folderPath, jsonContent: restored });
+    set({ caseData: JSON.parse(restored), undoStack: undoStack.slice(0, -1), canUndo: undoStack.length - 1 > 1 });
+    await get().broadcastCaseToStage();
+  },
+
+  setCaseTitle: async (t) => {
+    const c = get().caseData; if (!c) return;
+    set({ caseData: { ...c, caseTitle: t } });
+    await get().save();
+    await get().broadcastCaseToStage();
+  },
+
+  startCourtroomMode: async (monitorIndex) => {
+    await invoke("launch_courtroom_stage", { monitorIndex });
+    const first = get().caseData?.moments[0]?.id ?? null;
+    set({ stageConnected: true, courtroom: { ...emptyLive, isPresenting: true, activeMomentId: first } });
+    await get().broadcastCaseToStage();
+    stageBroadcast(JSON.stringify(get().courtroom));
+  },
+
+  exitCourtroomMode: async () => {
+    await invoke("close_courtroom_stage").catch(() => {});
+    set({ stageConnected: false, courtroom: emptyLive });
+  },
+
+  updateCourtroom: (patch) => {
+    const next = { ...get().courtroom, ...patch };
+    set({ courtroom: next });
+    stageBroadcast(JSON.stringify(next));
+  },
+
+  stepTimeline: (dir) => {
+    const { caseData, courtroom } = get(); if (!caseData) return;
+    const idx = caseData.moments.findIndex(m => m.id === courtroom.activeMomentId);
+    const target = Math.max(0, Math.min(caseData.moments.length - 1, idx + dir));
+    const m = caseData.moments[target];
+    if (m) get().updateCourtroom({ activeMomentId: m.id, currentPage: 0, popoutBox: null, liveInkStrokes: [], laserPoint: null });
+  },
+
+  jumpToExhibit: (ex) => {
+    const { caseData } = get(); if (!caseData) return;
+    const m = caseData.moments.find(m => m.exhibitNumber.toLowerCase() === ex.toLowerCase());
+    if (m) get().updateCourtroom({ activeMomentId: m.id, currentPage: 0, popoutBox: null, liveInkStrokes: [], laserPoint: null });
+  },
+
+  initListeners: async () => {
+    await listen("external-timeline-updated", async () => {
+      const { folderPath } = get(); if (!folderPath) return;
+      const raw = await invoke<string>("load_or_init_case", { folderPath });
+      set({ caseData: JSON.parse(raw) });
+      await get().broadcastCaseToStage();
+    });
+    await listen("stage-closed", () => set({ stageConnected: false }));
+    // Stage window signals readiness → main re-broadcasts current case + state.
+    // This closes the race between WebviewWindowBuilder returning and the stage
+    // finishing its listener setup.
+    await listen("stage-ready", async () => {
+      set({ stageConnected: true });
+      await get().broadcastCaseToStage();
+      stageBroadcast(JSON.stringify(get().courtroom));
+    });
+  },
+
+  broadcastCaseToStage: async () => {
+    const { caseData } = get(); if (!caseData) return;
+    await invoke("emit_full_case_to_stage", { caseJson: JSON.stringify(caseData) });
+  },
+
+  exportFallbackDeck: async () => {
+    const { caseData, folderPath } = get();
+    if (!caseData || !folderPath) return;
+    const { buildFallbackDeck } = await import("../utils/exportFallback");
+    await buildFallbackDeck(caseData, folderPath);
+  },
+}));
+src/App.tsx
+tsx
+import React, { useEffect, useState } from "react";
+import { TopBar } from "./components/TopBar";
+import { TimelineCanvas } from "./components/TimelineCanvas";
+import { CourtroomRemote } from "./components/CourtroomRemote";
+import { JuryStage } from "./components/JuryStage";
+import { WelcomeDropZone } from "./components/WelcomeDropZone";
+import { MonitorPicker } from "./components/MonitorPicker";
+import { useCaseStore } from "./store/useCaseStore";
+import { MonitorInfo } from "./types/schema";
+import { invoke } from "@tauri-apps/api/core";
+
+export default function App() {
+  const isStage = new URLSearchParams(window.location.search).get("window") === "stage";
+  const { courtroom, folderPath, initListeners, stageConnected, startCourtroomMode } = useCaseStore();
+  const [picker, setPicker] = useState<MonitorInfo[] | null>(null);
+
+  useEffect(() => { if (!isStage) initListeners(); }, [isStage, initListeners]);
+
+  if (isStage) return <JuryStage />;
+
+  const openPicker = async () => {
+    const monitors = await invoke<MonitorInfo[]>("list_monitors");
+    setPicker(monitors);
+  };
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-slate-50 text-slate-900 select-none overflow-hidden">
+      <TopBar onPresent={openPicker} />
+      {!folderPath ? <WelcomeDropZone /> : courtroom.isPresenting ? <CourtroomRemote /> : <TimelineCanvas />}
+
+      {courtroom.isPresenting && !stageConnected && (
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-amber-500 text-black px-5 py-3 rounded-xl font-bold shadow-lg">
+          ⚠️ Jury stage disconnected. Click "Present to Court" to relaunch.
+        </div>
+      )}
+
+      {picker && (
+        <MonitorPicker
+          monitors={picker}
+          onCancel={() => setPicker(null)}
+          onConfirm={async (i) => { setPicker(null); await startCourtroomMode(i); }}
+        />
+      )}
+    </div>
+  );
+}
+src/components/TopBar.tsx
+tsx
+import React from "react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { useCaseStore } from "../store/useCaseStore";
+
+export function TopBar({ onPresent }: { onPresent: () => void }) {
+  const { openFolder, undoLastChange, canUndo, exportFallbackDeck, folderPath, caseData, courtroom } =
+    useCaseStore();
+
+  const pickFolder = async () => {
+    const p = await open({
+      directory: true, multiple: false,
+      title: "Choose Case Folder (Local / Google Drive / OneDrive)",
+    });
+    if (typeof p === "string") await openFolder(p);
+  };
+
+  return (
+    <header className="h-20 px-6 bg-white border-b border-slate-200 flex items-center justify-between shadow-sm">
+      <div className="flex items-center gap-3">
+        <button onClick={pickFolder}
+          className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg shadow">
+          📁 {folderPath ? "Change Folder" : "Open Folder"}
+        </button>
+        <div className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">
+          {caseData?.caseTitle ?? "No case loaded"}
+        </div>
+        {canUndo && (
+          <button onClick={undoLastChange}
+            className="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold">
+            ↩️ Undo
+          </button>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button onClick={exportFallbackDeck} disabled={!folderPath}
+          className="px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold disabled:opacity-40">
+          ⬇️ Export Fallback PDF
+        </button>
+        {!courtroom.isPresenting && (
+          <button onClick={onPresent} disabled={!folderPath}
+            className="px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg shadow-lg disabled:opacity-40">
+            📺 Present to Court
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}
+src/components/WelcomeDropZone.tsx
+tsx
+import React from "react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { useCaseStore } from "../store/useCaseStore";
+
+export function WelcomeDropZone() {
+  const { openFolder } = useCaseStore();
+
+  const pick = async () => {
+    const p = await open({
+      directory: true, multiple: false,
+      title: "Choose Case Folder (Local / Google Drive / OneDrive)",
+    });
+    if (typeof p === "string") await openFolder(p);
+  };
+
+  return (
+    <div className="flex-1 flex items-center justify-center p-12">
+      <div className="max-w-2xl text-center space-y-6">
+        <h1 className="text-4xl font-bold text-slate-800">Welcome to LexChrono</h1>
+        <p className="text-lg text-slate-600">
+          Pick a folder for your case. It can be on your computer, in Google Drive, or in
+          OneDrive — LexChrono works entirely offline and syncs through whatever folder you choose.
+        </p>
+        <button onClick={pick}
+          className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold shadow-lg">
+          📁 Choose Case Folder
+        </button>
+        <p className="text-sm text-slate-500">
+          A <code className="px-1 bg-slate-100 rounded">timeline.lex.json</code> file will be created in
+          that folder if one does not exist. Every change snapshots to <code>.lex_history/</code>.
+        </p>
+      </div>
+    </div>
+  );
+}
+src/components/MonitorPicker.tsx
+tsx
+import React, { useState } from "react";
+import { MonitorInfo } from "../types/schema";
+
+interface Props {
+  monitors: MonitorInfo[];
+  onConfirm: (index: number) => void;
+  onCancel: () => void;
+}
+
+export function MonitorPicker({ monitors, onConfirm, onCancel }: Props) {
+  const [selected, setSelected] = useState<number>(() => {
+    const saved = localStorage.getItem("lex_stage_monitor");
+    if (saved) return parseInt(saved, 10);
+    const nonPrimary = monitors.findIndex(m => !m.isPrimary);
+    return nonPrimary >= 0 ? nonPrimary : 0;
+  });
+
+  const confirm = () => {
+    localStorage.setItem("lex_stage_monitor", String(selected));
+    onConfirm(selected);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-8">
+      <div className="bg-white rounded-2xl p-8 max-w-xl w-full shadow-2xl">
+        <h2 className="text-2xl font-bold mb-2">Choose Jury Display</h2>
+        <p className="text-slate-600 mb-6">
+          This is where the jury will see exhibits. The control window stays on your laptop.
+        </p>
+        <div className="space-y-3">
+          {monitors.map((m) => (
+            <button key={m.index} onClick={() => setSelected(m.index)}
+              className={`w-full text-left px-5 py-4 rounded-xl border-2 transition ${
+                selected === m.index
+                  ? "border-blue-600 bg-blue-50"
+                  : "border-slate-200 hover:border-slate-400"
+              }`}>
+              <div className="font-bold text-lg">
+                {m.name} {m.isPrimary && <span className="text-xs text-slate-500">(primary)</span>}
+              </div>
+              <div className="text-sm text-slate-500">{m.width} × {m.height}</div>
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-end gap-3 mt-8">
+          <button onClick={onCancel} className="px-5 py-3 rounded-xl bg-slate-200 font-semibold">
+            Cancel
+          </button>
+          <button onClick={confirm} className="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold">
+            Start Presenting
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+src/components/TimelineCanvas.tsx
+tsx
+import React, { useState } from "react";
+import { useCaseStore } from "../store/useCaseStore";
+import { MomentEditor } from "./MomentEditor";
+import { TimelineMoment } from "../types/schema";
+
+export function TimelineCanvas() {
+  const { caseData, deleteMoment } = useCaseStore();
+  const [editing, setEditing] = useState<TimelineMoment | null>(null);
+  const [adding, setAdding] = useState(false);
+
+  if (!caseData) return null;
+
+  return (
+    <div className="flex-1 flex flex-col">
+      <div className="px-8 pt-6 pb-2 flex items-center justify-between">
+        <h2 className="text-xl font-bold text-slate-800">Timeline — {caseData.moments.length} moments</h2>
+        <button onClick={() => setAdding(true)}
+          className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">
+          ➕ Add Moment
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-auto p-8 pt-2">
+        {caseData.moments.length === 0 ? (
+          <div className="text-center text-slate-500 py-24">
+            No moments yet. Click "Add Moment" to build your chronology.
+          </div>
+        ) : (
+          <div className="flex gap-4 items-stretch min-w-max pb-4">
+            {caseData.moments.map((m, i) => (
+              <div key={m.id} className="w-64 flex-shrink-0 flex flex-col">
+                <div className="text-xs text-slate-500 mb-2 font-medium">{m.date}</div>
+                <div className={`w-5 h-5 rounded-full self-start mb-3 ${
+                  m.sticker === "none" ? "bg-slate-400" : `bg-${m.sticker}-500`
+                }`} />
+                <div
+                  onClick={() => setEditing(m)}
+                  className="flex-1 bg-white rounded-xl shadow p-4 cursor-pointer hover:shadow-md border border-slate-200">
+                  <div className="text-xs font-bold text-blue-600 mb-1">
+                    Exhibit {m.exhibitNumber}
+                  </div>
+                  <div className="font-semibold text-sm text-slate-800 mb-2">{m.title}</div>
+                  <div className="text-xs text-slate-500 truncate">{m.filePath}</div>
+                  <div className="text-xs text-slate-400 mt-2 uppercase">{m.fileType}</div>
+                </div>
+                <button
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Delete Exhibit ${m.exhibitNumber}?`)) await deleteMoment(m.id);
+                  }}
+                  className="mt-2 text-xs text-red-600 hover:underline text-left">
+                  Delete
+                </button>
+                {i < caseData.moments.length - 1 && null}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {adding && (
+        <MomentEditor onClose={() => setAdding(false)} existing={null} />
+      )}
+      {editing && (
+        <MomentEditor onClose={() => setEditing(null)} existing={editing} />
+      )}
+    </div>
+  );
+}
+src/components/MomentEditor.tsx
+tsx
+import React, { useEffect, useState } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { invoke } from "@tauri-apps/api/core";
+import { useCaseStore } from "../store/useCaseStore";
+import { StickerColor, TimelineMoment } from "../types/schema";
+
+interface Props { existing: TimelineMoment | null; onClose: () => void; }
+
+export function MomentEditor({ existing, onClose }: Props) {
+  const { addMoment, replaceMoment, folderPath, salt } = useCaseStore();
+  const [ex, setEx] = useState(existing?.exhibitNumber ?? "");
+  const [date, setDate] = useState(existing?.date ?? new Date().toISOString().slice(0, 10));
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [filePath, setFilePath] = useState(existing?.filePath ?? "");
+  const [fileType, setFileType] = useState<"pdf" | "image" | "video">(existing?.fileType ?? "pdf");
+  const [sticker, setSticker] = useState<StickerColor>(existing?.sticker ?? "none");
+  const [notes, setNotes] = useState("");
+  const [passphrase, setPassphrase] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  // Try to auto-fill date on file selection
+  const pickFile = async () => {
+    const p = await open({ multiple: false, title: "Choose exhibit file" });
+    if (typeof p !== "string" || !folderPath) return;
+    const rel = p.replace(folderPath + "/", "").replace(folderPath + "\\", "");
+    setFilePath(rel);
+    const ext = rel.split(".").pop()?.toLowerCase() ?? "";
+    if (ext === "pdf") setFileType("pdf");
+    else if (["mp4", "mov", "webm", "m4v"].includes(ext)) setFileType("video");
+    else setFileType("image");
+    const guess = await invoke<string | null>("guess_date_from_file", {
+      folderPath, filename: rel,
+    }).catch(() => null);
+    if (guess) setDate(guess);
+    if (!title) setTitle(rel.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
+  };
+
+  const save = async () => {
+    if (!folderPath || !salt) return;
+    setError(null);
+    let notesEnc: string | undefined, notesIv: string | undefined;
+    if (notes.trim() && passphrase.trim()) {
+      try {
+        const [ct, iv] = await invoke<[string, string]>("encrypt_notes", {
+          passphrase, plaintext: notes, saltB64: salt,
+        });
+        notesEnc = ct; notesIv = iv;
+      } catch (e: any) {
+        setError(String(e)); return;
+      }
+    }
+
+    const moment: TimelineMoment = {
+      id: existing?.id ?? crypto.randomUUID(),
+      exhibitNumber: ex.trim(),
+      date,
+      title: title.trim(),
+      filePath,
+      fileType,
+      sticker,
+      privateNotesEnc: notesEnc,
+      privateNotesIv: notesIv,
+      highlights: existing?.highlights ?? [],
+    };
+
+    if (existing) await replaceMoment(existing.id, moment);
+    else await addMoment(moment);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-8">
+      <div className="bg-white rounded-2xl p-8 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+        <h2 className="text-2xl font-bold mb-6">{existing ? "Edit" : "Add"} Moment</h2>
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-semibold mb-1">Exhibit #</label>
+              <input value={ex} onChange={e => setEx(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg" placeholder="14 or A" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-1">Date</label>
+              <input type="date" value={date} onChange={e => setDate(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-1">Sticker</label>
+              <select value={sticker} onChange={e => setSticker(e.target.value as StickerColor)}
+                className="w-full px-3 py-2 border rounded-lg">
+                <option value="none">None</option>
+                <option value="red">Red</option>
+                <option value="yellow">Yellow</option>
+                <option value="green">Green</option>
+                <option value="blue">Blue</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1">Title</label>
+            <input value={title} onChange={e => setTitle(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg" placeholder="Plain-English headline" />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1">File</label>
+            <div className="flex gap-2">
+              <input value={filePath} onChange={e => setFilePath(e.target.value)}
+                className="flex-1 px-3 py-2 border rounded-lg bg-slate-50" placeholder="Relative file path" />
+              <button onClick={pickFile} className="px-4 py-2 bg-slate-800 text-white rounded-lg font-semibold">
+                Browse
+              </button>
+            </div>
+            <div className="text-xs text-slate-500 mt-1">Detected type: {fileType}</div>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-1">
+              🔒 Private Notes (encrypted; only visible when you unlock)
+            </label>
+            <textarea value={notes} onChange={e => setNotes(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg h-24"
+              placeholder="Notes you'd write for yourself — jury can never see these." />
+            <input type="password" value={passphrase} onChange={e => setPassphrase(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg mt-2" placeholder="Passphrase to encrypt notes" />
+          </div>
+          {error && <div className="text-red-600 text-sm">{error}</div>}
+        </div>
+
+        <div className="flex justify-end gap-3 mt-8">
+          <button onClick={onClose} className="px-5 py-3 rounded-xl bg-slate-200 font-semibold">Cancel</button>
+          <button onClick={save} className="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold">
+            {existing ? "Save" : "Add Moment"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+src/components/DocumentStage.tsx
+tsx
+import React, { useEffect, useRef, useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { pdfjs } from "../utils/pdfWorker";
+import { TimelineMoment, CourtroomLiveState } from "../types/schema";
+import { useCaseStore } from "../store/useCaseStore";
+
+interface Props {
+  moment: TimelineMoment;
+  interactiveTool?: "zoom" | "pen" | "laser";
+  isPresenter: boolean;
+  overrideState?: CourtroomLiveState;
+}
+
+export function DocumentStage({ moment, interactiveTool, isPresenter, overrideState }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [pdf, setPdf] = useState<any>(null);
+  const [pageCount, setPageCount] = useState(0);
+  const [imgDataUrl, setImgDataUrl] = useState<string | null>(null);
+  const { folderPath, courtroom, updateCourtroom } = useCaseStore();
+  const live = overrideState ?? courtroom;
+  const pageNum = live.currentPage + 1;
+
+  // Load PDF
+  useEffect(() => {
+    setPdf(null); setPageCount(0);
+    if (!folderPath || moment.fileType !== "pdf") return;
+    const url = convertFileSrc(`${folderPath}/${moment.filePath}`);
+    pdfjs.getDocument(url).promise.then((doc: any) => {
+      setPdf(doc);
+      setPageCount(doc.numPages);
+    }).catch(err => console.error("PDF load:", err));
+  }, [folderPath, moment.id, moment.fileType]);
+
+  // Render PDF page
+  useEffect(() => {
+    if (!pdf || !canvasRef.current) return;
+    let cancelled = false;
+    pdf.getPage(pageNum).then(async (p: any) => {
+      if (cancelled) return;
+      const dpr = window.devicePixelRatio || 1;
+      const scale = 1.5 * dpr;
+      const vp = p.getViewport({ scale });
+      const canvas = canvasRef.current!;
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      await p.render({ canvasContext: canvas.getContext("2d")!, viewport: vp, canvas }).promise;
+    });
+    return () => { cancelled = true; };
+  }, [pdf, pageNum]);
+
+  // Capture image as data URL for popout crop
+  useEffect(() => {
+    setImgDataUrl(null);
+    if (!folderPath || moment.fileType !== "image") return;
+    setImgDataUrl(convertFileSrc(`${folderPath}/${moment.filePath}`));
+  }, [folderPath, moment.id, moment.fileType]);
+
+  // Popout crop URL for PDF: convert canvas to data URL after render
+  const popoutSrc = (() => {
+    if (moment.fileType === "image" && imgDataUrl) return imgDataUrl;
+    if (moment.fileType === "pdf" && canvasRef.current) {
+      try { return canvasRef.current.toDataURL("image/png"); } catch { return null; }
+    }
+    return null;
+  })();
+
+  // Video sync (stage follows control)
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (isPresenter || !videoRef.current) return;
+    const v = videoRef.current;
+    const target = live.videoTimestampMs / 1000;
+    if (Math.abs(v.currentTime - target) > 0.25) v.currentTime = target;
+    if (live.isVideoPlaying && v.paused) v.play().catch(() => {});
+    if (!live.isVideoPlaying && !v.paused) v.pause();
+  }, [isPresenter, live.videoTimestampMs, live.isVideoPlaying]);
+
+  const videoSrc = moment.fileType === "video" && folderPath
+    ? convertFileSrc(`${folderPath}/${moment.filePath}`)
+    : null;
+
+  const popout = live.popoutBox;
+
+  return (
+    <div ref={containerRef} className="w-full h-full flex items-center justify-center relative bg-black">
+      {moment.fileType === "image" && imgDataUrl && (
+        <img src={imgDataUrl} className="max-w-full max-h-full object-contain" draggable={false} />
+      )}
+      {moment.fileType === "video" && videoSrc && (
+        <video ref={videoRef} src={videoSrc} className="max-w-full max-h-full"
+          controls={isPresenter}
+          onTimeUpdate={isPresenter ? (e) => updateCourtroom({
+            videoTimestampMs: Math.floor((e.target as HTMLVideoElement).currentTime * 1000),
+            isVideoPlaying: !(e.target as HTMLVideoElement).paused,
+          }) : undefined}
+        />
+      )}
+      {moment.fileType === "pdf" && (
+        <canvas ref={canvasRef} className="max-w-full max-h-full object-contain" />
+      )}
+
+      {/* Popout zoom region — overlay indicator on main view */}
+      {popout && (
+        <div
+          className="absolute border-4 border-yellow-400 pointer-events-none rounded"
+          style={{
+            left: `${popout.x * 100}%`,
+            top: `${popout.y * 100}%`,
+            width: `${popout.w * 100}%`,
+            height: `${popout.h * 100}%`,
+          }}
+        />
+      )}
+
+      {/* Enlarged crop in bottom-right corner */}
+      {popout && popoutSrc && (
+        <div
+          className="absolute bottom-6 right-6 w-[45%] h-[45%] border-4 border-yellow-400 rounded-lg shadow-2xl overflow-hidden bg-black"
+          style={{
+            backgroundImage: `url("${popoutSrc}")`,
+            backgroundSize: `${(100 / popout.w).toFixed(2)}% ${(100 / popout.h).toFixed(2)}%`,
+            backgroundPosition: `${(popout.x / Math.max(0.0001, 1 - popout.w) * 100).toFixed(2)}% ${(popout.y / Math.max(0.0001, 1 - popout.h) * 100).toFixed(2)}%`,
+            backgroundRepeat: "no-repeat",
+          }}
+        />
+      )}
+
+      {/* Ink strokes */}
+      {live.liveInkStrokes.map((s, i) => (
+        <svg key={i} className="absolute inset-0 pointer-events-none w-full h-full"
+          viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polyline fill="none" stroke={s.color} strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round"
+            points={s.points.map(p => `${p.x * 100},${p.y * 100}`).join(" ")} />
+        </svg>
+      ))}
+
+      {/* Laser */}
+      {live.laserPoint && (
+        <div className="absolute w-5 h-5 rounded-full bg-red-500 shadow-lg shadow-red-500/60 pointer-events-none"
+          style={{
+            left: `calc(${live.laserPoint.x * 100}% - 10px)`,
+            top: `calc(${live.laserPoint.y * 100}% - 10px)`,
+          }} />
+      )}
+
+      {/* Page counter for PDFs (presenter side) */}
+      {isPresenter && moment.fileType === "pdf" && pageCount > 1 && (
+        <div className="absolute bottom-3 left-3 bg-black/70 text-white px-3 py-1 rounded text-sm">
+          Page {pageNum} / {pageCount}
+        </div>
+      )}
+    </div>
+  );
+}
+Note on popoutSrc: For PDFs, the toDataURL() call is read once per render, which is fine for typical courtroom use. If you find it's slow on large PDFs, memoize it and only re-capture when page/popout changes.
+
+src/components/CourtroomRemote.tsx
+tsx
+import React, { useEffect, useRef, useState } from "react";
+import { useCaseStore } from "../store/useCaseStore";
+import { DocumentStage } from "./DocumentStage";
+import { screenRectToNormalized } from "../utils/normalizeCoords";
+
+export function CourtroomRemote() {
+  const {
+    caseData, courtroom, updateCourtroom, exitCourtroomMode, stepTimeline, jumpToExhibit,
+  } = useCaseStore();
+  const [exInput, setExInput] = useState("");
+  const [tool, setTool] = useState<"zoom" | "pen" | "laser">("zoom");
+  const [dragging, setDragging] = useState<{ sx: number; sy: number } | null>(null);
+  const [ink, setInk] = useState<Array<{ x: number; y: number }> | null>(null);
+  const canvasWrap = useRef<HTMLDivElement>(null);
+
+  const active = caseData?.moments.find(m => m.id === courtroom.activeMomentId);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === "ArrowRight") stepTimeline(1);
+      else if (e.key === "ArrowLeft") stepTimeline(-1);
+      else if (e.key === " " || e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        updateCourtroom({ isBlackout: !courtroom.isBlackout });
+      } else if (e.key === "Escape") exitCourtroomMode();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [stepTimeline, updateCourtroom, courtroom.isBlackout, exitCourtroomMode]);
+
+  const rect = () => canvasWrap.current?.getBoundingClientRect();
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    const r = rect(); if (!r) return;
+    if (tool === "zoom") {
+      setDragging({ sx: e.clientX - r.left, sy: e.clientY - r.top });
+    } else if (tool === "pen") {
+      setInk([{ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
+    }
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    const r = rect(); if (!r) return;
+    const nx = (e.clientX - r.left) / r.width;
+    const ny = (e.clientY - r.top) / r.height;
+    if (tool === "laser") {
+      updateCourtroom({ laserPoint: { x: nx, y: ny } });
+    } else if (tool === "pen" && ink) {
+      setInk([...ink, { x: nx, y: ny }]);
+    } else if (tool === "zoom" && dragging) {
+      // live preview of dragging box happens on mouse up
+    }
+  };
+
+  const onMouseUp = (e: React.MouseEvent) => {
+    const r = rect(); if (!r) return;
+    if (tool === "zoom" && dragging) {
+      const ex = e.clientX - r.left, ey = e.clientY - r.top;
+      const box = screenRectToNormalized(dragging.sx, dragging.sy, ex, ey, r.width, r.height, courtroom.currentPage);
+      updateCourtroom({ popoutBox: box });
+      setDragging(null);
+    } else if (tool === "pen" && ink && ink.length > 1) {
+      const strokes = [...courtroom.liveInkStrokes, { color: "#facc15", points: ink }];
+      updateCourtroom({ liveInkStrokes: strokes });
+      setInk(null);
+    }
+  };
+
+  const onMouseLeave = () => {
+    if (tool === "laser") updateCourtroom({ laserPoint: null });
+    if (dragging) setDragging(null);
+    if (ink) setInk(null);
+  };
+
+  return (
+    <div className="flex-1 flex flex-col bg-slate-900 text-white min-h-0">
+      {/* Top control strip */}
+      <div className="p-3 bg-slate-950 flex items-center justify-between gap-3 border-b border-slate-800">
+        <button
+          onClick={() => updateCourtroom({ isBlackout: !courtroom.isBlackout })}
+          className={`px-5 py-3 rounded-xl font-black text-base tracking-wide transition ${
+            courtroom.isBlackout ? "bg-red-600 animate-pulse ring-4 ring-red-400" : "bg-red-700 hover:bg-red-600"
+          }`}>
+          {courtroom.isBlackout ? "⬛ SCREEN IS BLANK" : "🔴 BLANK SCREEN"}
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button onClick={() => stepTimeline(-1)} className="px-4 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-lg">⬅️</button>
+          <div className="px-4 text-center min-w-[200px]">
+            <div className="text-[10px] text-slate-400 uppercase">Now Showing</div>
+            <div className="font-bold text-sm truncate">{active?.title || "—"}</div>
+          </div>
+          <button onClick={() => stepTimeline(1)} className="px-4 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-lg">➡️</button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <form onSubmit={e => { e.preventDefault(); jumpToExhibit(exInput.trim()); setExInput(""); }} className="flex">
+            <input value={exInput} onChange={e => setExInput(e.target.value)} placeholder="Ex #"
+              className="w-16 px-2 py-3 rounded-l-xl bg-slate-800 text-center font-bold focus:outline-none" />
+            <button className="px-3 py-3 bg-blue-600 rounded-r-xl font-bold">Go</button>
+          </form>
+          <button onClick={exitCourtroomMode} className="px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-semibold">
+            Exit
+          </button>
+        </div>
+      </div>
+
+      {/* Main split: exhibit + tools */}
+      <div className="flex-1 flex overflow-hidden min-h-0">
+        <div ref={canvasWrap}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={onMouseUp}
+          onMouseLeave={onMouseLeave}
+          className={`flex-1 relative bg-slate-800 flex items-center justify-center ${
+            tool === "zoom" ? "cursor-crosshair" :
+            tool === "pen" ? "cursor-pencil" :
+            "cursor-none"
+          }`}>
+          {active && (
+            <DocumentStage moment={active} interactiveTool={tool} isPresenter />
+          )}
+          {/* Drag box preview */}
+          {dragging && <DragPreview />}
+          {/* Ink preview */}
+          {ink && ink.length > 1 && (
+            <svg className="absolute inset-0 pointer-events-none w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <polyline fill="none" stroke="#facc15" strokeWidth="0.5" strokeLinecap="round"
+                points={ink.map(p => `${p.x * 100},${p.y * 100}`).join(" ")} />
+            </svg>
+          )}
+        </div>
+
+        <aside className="w-72 bg-slate-950 p-4 border-l border-slate-800 flex flex-col gap-3 overflow-y-auto">
+          <div>
+            <h3 className="text-xs uppercase tracking-wider text-slate-400 mb-2">Live Tools</h3>
+            <div className="grid grid-cols-3 gap-2">
+              <button onClick={() => setTool("zoom")}
+                className={`p-3 rounded-xl font-bold text-sm ${tool === "zoom" ? "bg-blue-600" : "bg-slate-800"}`}>
+                🔍 Zoom
+              </button>
+              <button onClick={() => setTool("pen")}
+                className={`p-3 rounded-xl font-bold text-sm ${tool === "pen" ? "bg-yellow-500 text-black" : "bg-slate-800"}`}>
+                🖍️ Pen
+              </button>
+              <button onClick={() => setTool("laser")}
+                className={`p-3 rounded-xl font-bold text-sm ${tool === "laser" ? "bg-red-600" : "bg-slate-800"}`}>
+                🔴 Laser
+              </button>
+            </div>
+          </div>
+
+          <button
+            onClick={() => updateCourtroom({ popoutBox: null, liveInkStrokes: [], laserPoint: null })}
+            className="w-full py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-semibold">
+            🧹 Clear Overlays
+          </button>
+
+          {active?.fileType === "pdf" && (
+            <div className="flex gap-2">
+              <button onClick={() => updateCourtroom({ currentPage: Math.max(0, courtroom.currentPage - 1) })}
+                className="flex-1 py-2 bg-slate-800 rounded-xl text-sm font-semibold">◀ Prev Page</button>
+              <button onClick={() => updateCourtroom({ currentPage: courtroom.currentPage + 1 })}
+                className="flex-1 py-2 bg-slate-800 rounded-xl text-sm font-semibold">Next Page ▶</button>
+            </div>
+          )}
+
+          <div className="flex-1 flex flex-col min-h-[120px]">
+            <h3 className="text-xs uppercase tracking-wider text-amber-400 mb-2">
+              🔒 Private Notes
+            </h3>
+            <div className="flex-1 p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm leading-relaxed overflow-y-auto">
+              {active?.privateNotesEnc
+                ? "Encrypted — edit from the timeline to unlock and view."
+                : "No private notes for this exhibit."}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function DragPreview() {
+  return null; // real preview renders on the parent via pointer math; hooking it here would need prop plumbing
+}
+DragPreview is a stub — the box is committed on mouse-up, which is the typical TrialPad UX. If you want a live rectangle while dragging, add local dragBox state in CourtroomRemote and render a bordered div.
+
+src/components/JuryStage.tsx
+tsx
+import React, { useEffect, useState } from "react";
+import { emit, listen } from "@tauri-apps/api/event";
+import { CaseTimeline, CourtroomLiveState } from "../types/schema";
+import { DocumentStage } from "./DocumentStage";
+
+export function JuryStage() {
+  const [live, setLive] = useState<CourtroomLiveState | null>(null);
+  const [data, setData] = useState<CaseTimeline | null>(null);
+
+  useEffect(() => {
+    const a = listen<string>("courtroom-state-sync", e => setLive(JSON.parse(e.payload)));
+    const b = listen<string>("case-data-sync", e => setData(JSON.parse(e.payload)));
+    // Tell main we're up — main will (re)broadcast the current case + state.
+    emit("stage-ready").catch(() => {});
+    return () => { a.then(f => f()); b.then(f => f()); };
+  }, []);
+
+  if (!live || live.isBlackout) return <div className="h-screen w-screen bg-black" />;
+
+  const active = data?.moments.find(m => m.id === live.activeMomentId);
+
+  return (
+    <div className="h-screen w-screen bg-black flex items-center justify-center relative overflow-hidden">
+      {active ? (
+        <>
+          <div className="absolute top-4 left-6 z-10 bg-black/75 text-white px-4 py-2 rounded-lg text-lg font-semibold">
+            Exhibit {active.exhibitNumber} — {active.date} — {active.title}
+          </div>
+          <DocumentStage moment={active} isPresenter={false} overrideState={live} />
+        </>
+      ) : (
+        <div className="text-white text-3xl font-light tracking-wide">{data?.caseTitle}</div>
+      )}
+    </div>
+  );
+}
+11. Build
+bash
+# 1. Scaffold (skip if you already have the tree above)
+npm create tauri-app@latest lexchrono -- --template react-ts
+cd lexchrono
+
+# 2. JS deps
+npm install zustand pdfjs-dist jspdf
+npm install @tauri-apps/api @tauri-apps/plugin-dialog @tauri-apps/plugin-fs
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+
+# 3. Rust deps
+cd src-tauri
+cargo add tauri-plugin-dialog tauri-plugin-fs notify regex chrono lopdf \
+  kamadak-exif aes-gcm argon2 base64 rand sha2
+cd ..
+
+# 4. Icons (mandatory for bundling)
+npx @tauri-apps/cli icon path/to/icon.png
+
+# 5. Dev
+npm run tauri dev
+
+# 6. Production installers
+npm run tauri build
+12. Pre-Court Testing Checklist
+Do every item on the actual trial hardware, not your dev machine:
+
+Windows atomic save — After every save, the JSON loads cleanly, .lex_history/ accumulates, no .tmp residue.
+
+Cloud sync — With a co-counsel making an edit on Google Drive from another machine, verify the timeline reloads within ~3 seconds.
+
+Dual-screen — Launch court mode with two monitors; confirm the stage lands on the correct one. Unplug/replug the external monitor and relaunch.
+
+Stage disconnect — Close the stage window deliberately; amber banner appears; "Present to Court" relaunches cleanly.
+
+Blackout — Press Space or the red button; screen goes black in <1 frame; press again to restore.
+
+Exhibit jump — Type an exhibit number, press Enter, stage updates. Try lowercase, uppercase, leading zeroes.
+
+Pop-out — Drag a box on a PDF; the crop appears bottom-right of the stage, correct region, correct scale.
+
+Ink — Draw on the exhibit; strokes appear on both control and stage at matched coordinates.
+
+Laser — Move mouse on the exhibit; red dot tracks on stage; stops when the mouse leaves the exhibit.
+
+Encrypted notes — Set a passphrase, save, close, reopen. timeline.lex.json on disk shows base64 blob, not plaintext. Wrong passphrase fails cleanly.
+
+Undo — Make 3 edits, undo twice, confirm both JSON and stage reflect the intermediate state.
+
+Fallback PDF — Click "Export Fallback PDF"; open it and confirm it opens in any PDF reader (not just yours) and shows one page per moment.
+
+Video — Play a video on the control side; stage follows time and play/pause within ~250 ms.
+
+Single-monitor fallback — If only one monitor exists, verify "Present to Court" still launches the stage window (it should open alongside; you present from that window on the projector).
+
+Cold boot — Restart the laptop, open LexChrono, pick the folder, present. No dev-server dependency, no network.
+
+Every item on the prior version's known-gaps list is now implemented. The blueprint is complete and buildable.

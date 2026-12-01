@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Desktop shell: the app owns its own scroll containers. */
+  overflow: hidden;
+}
+
+/* Presentation: a moment expands into full view when selected. */
+@keyframes stage-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.stage-expand {
+  animation: stage-expand 260ms ease-out both;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-expand {
+    animation: none;
+  }
+}
+
+/* Timeline appearance themes: colours and fonts are user-selectable. */
+.lex-timeline {
+  background: var(--tl-bg);
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+}
+
+.lex-timeline .tl-card,
+.lex-timeline .tl-panel {
+  background-color: var(--tl-card) !important;
+  border-color: var(--tl-border) !important;
+  color: var(--tl-text) !important;
+}
+
+.lex-timeline .tl-card .text-slate-800,
+.lex-timeline .tl-card .text-slate-900,
+.lex-timeline .tl-panel .text-slate-800,
+.lex-timeline .tl-panel .text-slate-900,
+.lex-timeline .tl-header h2 {
+  color: var(--tl-text) !important;
+}
+
+.lex-timeline .tl-card .text-slate-400,
+.lex-timeline .tl-card .text-slate-500,
+.lex-timeline .tl-card .text-slate-600,
+.lex-timeline .tl-card .text-slate-700,
+.lex-timeline .tl-panel .text-slate-400,
+.lex-timeline .tl-panel .text-slate-500,
+.lex-timeline .tl-panel .text-slate-600 {
+  color: var(--tl-muted) !important;
+}
+
+.lex-timeline .tl-card .text-blue-600,
+.lex-timeline .tl-card .text-blue-700 {
+  color: var(--tl-accent) !important;
+}
+
+.lex-timeline input,
+.lex-timeline select {
+  background-color: var(--tl-card);
+  color: var(--tl-text);
+  border-color: var(--tl-border);
+}
+
+.lex-timeline .tl-header > div:first-child h2 {
+  color: var(--tl-text);
+}
+
+/* Reference typography: Inter for UI/body, Merriweather for timeline headings. */
+@font-face {
+  font-family: "LexInter";
+  src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LexMerriweather";
+  src: url("./assets/fonts/merriweather-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LexMerriweather";
+  src: url("./assets/fonts/merriweather-latin-italic.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Help page: always-visible page scrollbar on the side. */
+.help-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+.help-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+.help-scroll::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-left: 1px solid #cbd5e1;
+}
+.help-scroll::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border: 3px solid #e2e8f0;
+  border-radius: 999px;
+}
+.help-scroll::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* LexChrono brand typography */
+.brand-wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.brand-tagline {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@keyframes brand-splash-in {
+  0% { opacity: 0; transform: translateY(8px) scale(.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes brand-splash-out {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.brand-splash {
+  animation: brand-splash-in .45s ease-out both;
+}
+.brand-splash-overlay {
+  animation: brand-splash-out 1.7s ease-in-out both;
+}

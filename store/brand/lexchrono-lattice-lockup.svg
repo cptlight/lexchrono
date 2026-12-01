@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" width="1600" height="520">
+  <g transform="translate(40 62) scale(.386)">
+    <rect width="1024" height="1024" rx="224" fill="#0b1220"/>
+    <rect x="54" y="54" width="916" height="916" rx="178" fill="none" stroke="#e7d7b6" stroke-opacity=".18" stroke-width="3"/>
+    <path d="M 318 286 C 318 470 456 560 512 748" fill="none" stroke="#fffaf0" stroke-width="26" stroke-linecap="round"/>
+    <path d="M 512 238 V 748" fill="none" stroke="#fffaf0" stroke-width="26" stroke-linecap="round"/>
+    <path d="M 706 286 C 706 470 568 560 512 748" fill="none" stroke="#fffaf0" stroke-width="26" stroke-linecap="round"/>
+    <path d="M 349 420 H 675" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" opacity=".42"/><path d="M 404 548 H 620" stroke="#fffaf0" stroke-width="14" stroke-linecap="round" opacity=".32"/>
+    <circle cx="318" cy="286" r="19" fill="#fffaf0"/><circle cx="512" cy="238" r="23" fill="#e8552d"/><circle cx="706" cy="286" r="19" fill="#fffaf0"/>
+    <circle cx="404" cy="548" r="11" fill="#fffaf0"/><circle cx="620" cy="548" r="11" fill="#fffaf0"/>
+    <g transform="rotate(45 512 760)"><rect x="478" y="726" width="68" height="68" rx="12" fill="#e8552d"/></g><circle cx="512" cy="760" r="14" fill="#fffaf0"/>
+  </g>
+  <text x="500" y="278" fill="#0b1220" font-family="Georgia, 'Times New Roman', serif" font-size="128" font-weight="700" letter-spacing="-4">LexChrono</text>
+  <text x="506" y="350" fill="#6B7280" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="5">COURTROOM CHRONOLOGY</text>
+</svg>

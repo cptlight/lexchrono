@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset=".6" stop-color="#0a101c"/><stop offset="1" stop-color="#151d2e"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#dfcfb5"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#d83b14"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <rect x="58" y="58" width="908" height="908" rx="170" fill="none" stroke="#e9d8b7" stroke-opacity=".15" stroke-width="3"/>
+
+  <!-- C for Chrono: an incomplete legal orbit -->
+  <path d="M 704 304 A 268 268 0 1 0 704 640" fill="none" stroke="url(#cream)" stroke-width="44" stroke-linecap="round"/>
+
+  <!-- L for Lex: a timeline inside the Chrono orbit -->
+  <rect x="446" y="300" width="42" height="342" rx="21" fill="url(#cream)"/>
+  <rect x="446" y="622" width="150" height="42" rx="21" fill="url(#cream)"/>
+  <circle cx="467" cy="344" r="20" fill="#fffaf0"/>
+  <circle cx="467" cy="466" r="24" fill="url(#orange)"/>
+  <circle cx="467" cy="588" r="18" fill="#fffaf0"/>
+  <!-- finding inside the orbit -->
+  
+
+  <!-- three agents on the orbit -->
+  <circle cx="500" cy="202" r="17" fill="#fffaf0"/>
+  <circle cx="234" cy="470" r="13" fill="#fffaf0"/>
+  <circle cx="500" cy="738" r="12" fill="#e8552d"/>
+
+  <!-- subtle time ticks on the inner left -->
+  <g stroke="#e9d8b7" stroke-opacity=".45" stroke-width="7" stroke-linecap="round">
+    <path d="M 306 366 H 356"/>
+    <path d="M 306 470 H 356"/>
+    <path d="M 306 574 H 356"/>
+  </g>
+</svg>

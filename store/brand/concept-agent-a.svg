@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset=".6" stop-color="#0a101c"/><stop offset="1" stop-color="#151d2e"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#dfcfb5"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#d83b14"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <rect x="58" y="58" width="908" height="908" rx="170" fill="none" stroke="#e9d8b7" stroke-opacity=".15" stroke-width="3"/>
+  <!-- A: agent / advocate -->
+  <path d="M266 824 L480 286" fill="none" stroke="url(#cream)" stroke-width="58" stroke-linecap="round"/>
+  <path d="M758 824 L544 286" fill="none" stroke="url(#cream)" stroke-width="58" stroke-linecap="round"/>
+  <path d="M358 617 H666" fill="none" stroke="#fffaf0" stroke-width="22" stroke-linecap="round"/>
+  <!-- lens at the apex -->
+  <circle cx="512" cy="264" r="86" fill="none" stroke="url(#orange)" stroke-width="24"/>
+  <circle cx="512" cy="264" r="19" fill="#fffaf0"/>
+  <!-- agent/evidence nodes on the crossbar -->
+  <circle cx="406" cy="617" r="22" fill="#fffaf0"/>
+  <circle cx="512" cy="617" r="27" fill="url(#orange)"/>
+  <circle cx="618" cy="617" r="18" fill="#fffaf0"/>
+  <!-- small ticks: time -->
+  <path d="M300 760 H390" stroke="#e9d8b7" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
+  <path d="M634 760 H724" stroke="#e9d8b7" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
+</svg>
