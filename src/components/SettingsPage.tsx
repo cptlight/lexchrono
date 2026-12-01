@@ -595,7 +595,7 @@ export function SettingsPage() {
               </li>
             </ul>
             <p className="mt-3 text-xs text-slate-400">
-              LexChrono 2.5.28 &middot; Tauri + React &middot; built for the courtroom.
+              LexChrono 2.5.29 &middot; Tauri + React &middot; built for the courtroom.
             </p>
           </SectionCard>
         </div>

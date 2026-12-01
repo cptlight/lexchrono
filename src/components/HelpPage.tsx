@@ -860,7 +860,7 @@ export function HelpPage({ onNavigate }: { onNavigate: (page: PageId) => void })
         </Section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
-          <span>LexChrono 2.5.28 · Help &amp; How-to · all features work offline in a normal case folder.</span>
+          <span>LexChrono 2.5.29 · Help &amp; How-to · all features work offline in a normal case folder.</span>
           <div className="flex gap-2">
             <button type="button" onClick={() => onNavigate("documents")} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white">Open Documents</button>
             <button type="button" onClick={() => onNavigate("timeline")} className="rounded-lg bg-violet-600 px-3 py-1.5 font-bold text-white">Open Timeline</button>

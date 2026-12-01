@@ -1,7 +1,7 @@
-# LexChrono 2.5.28 — Technical Blueprint
+# LexChrono 2.5.29 — Technical Blueprint
 
 **Audit date:** 29 November 2026  
-**Application version:** 2.5.28  
+**Application version:** 2.5.29  
 **Platforms:** macOS and Windows (Tauri 2 / MSIX)  
 **Audit case used for screenshots:** `<case-folder>` — 3,306 moments, 3,924 library files, 1,511 indexed; plus a small demo case with 24 moments and 4 child timelines for the Ribbon templates.
 

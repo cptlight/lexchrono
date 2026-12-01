@@ -8,7 +8,7 @@
   <Identity
     Name="cptlight.LexChrono"
     Publisher="CN=2F1689F9-D3E5-4845-8C2F-B0A3507DE697"
-    Version="2.5.28.0"
+    Version="2.5.29.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

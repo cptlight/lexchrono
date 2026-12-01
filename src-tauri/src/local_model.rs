@@ -238,6 +238,7 @@ fn sidecar_dir(app: &AppHandle) -> Result<PathBuf, String> {
         candidates.push(resource.join("bin").join(platform));
         candidates.push(resource.join(platform));
     }
+    #[cfg(debug_assertions)]
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join("bin").join(platform));
 
     candidates
