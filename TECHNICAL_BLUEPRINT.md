@@ -1,7 +1,7 @@
-# LexChrono 2.5.14 — Technical Blueprint and Full Audit
+# LexChrono 2.5.28 — Technical Blueprint
 
 **Audit date:** 29 November 2026  
-**Application version:** 2.5.14  
+**Application version:** 2.5.28  
 **Platforms:** macOS and Windows (Tauri 2 / MSIX)  
 **Audit case used for screenshots:** `<case-folder>` — 3,306 moments, 3,924 library files, 1,511 indexed; plus a small demo case with 24 moments and 4 child timelines for the Ribbon templates.
 
@@ -976,7 +976,7 @@ ShareTimelineModal
   → jsPDF links: card → evidence page; evidence → back to timeline page 2
 ```
 
-Current fixes in 2.5.14:
+Current export/source fixes:
 
 - No top “LEXCHRONO · SHARED TIMELINE” eyebrow.
 - Cover title is the shared timeline name (or “All evidence”).
@@ -1013,10 +1013,7 @@ hdiutil create -volname LexChrono -srcfolder LexChrono.app -ov -format UDZO ...
 Current artifacts:
 
 ```text
-release/windows/LexChrono_2.5.14.0_x64.msix
-release/windows/LexChrono_2.5.14_x64_portable.zip
-release/macos/LexChrono_2.5.14_x64.dmg
-release/macos/LexChrono_2.5.14_x64.app.zip
+Build artifacts are generated locally and are not committed to the source repository.
 ```
 
 ### Services/resources
